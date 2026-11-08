@@ -1,0 +1,4 @@
+{"run_id":"n10_q0_steady_s101_162443","publishers":10,"qos":0,"load":"steady",
+ "run_seed":101,"settle_s":10,"duration_s":120,
+ "netem":"delay 20ms 5ms loss random 1% (scripts/netem.sh)",
+ "date":"2026-11-08T16:24:43+02:00","docker":"Docker version 29.9.3, build 5457199","git":"61f6b7a"}

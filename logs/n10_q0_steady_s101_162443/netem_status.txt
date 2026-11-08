@@ -1,0 +1,42 @@
+---- workload_power_meter_01 ----
+qdisc netem 8002: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 11425724941411854875
+ Sent 48941 bytes 148 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_02 ----
+qdisc netem 8003: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 69568939057286499
+ Sent 48890 bytes 149 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_04 ----
+qdisc netem 8006: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 5018661488311914208
+ Sent 48899 bytes 147 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_02 ----
+qdisc netem 8009: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 13036890916717820729
+ Sent 16609 bytes 92 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_03 ----
+qdisc netem 800a: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 15213071559345515284
+ Sent 16612 bytes 92 pkt (dropped 1, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_01 ----
+qdisc netem 8001: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 4087535930908674313
+ Sent 14960 bytes 82 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_03 ----
+qdisc netem 8008: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 3329617753706172217
+ Sent 14508 bytes 80 pkt (dropped 1, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_03 ----
+qdisc netem 8004: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 8851457230825890686
+ Sent 49244 bytes 150 pkt (dropped 3, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_02 ----
+qdisc netem 8007: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 10393471067005439270
+ Sent 14508 bytes 80 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_01 ----
+qdisc netem 8005: root refcnt 9 limit 1000 delay 20ms  5ms loss 1% seed 608479840281393282
+ Sent 17312 bytes 95 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+Summary: processed=10 skipped_not_running=0 failed=0

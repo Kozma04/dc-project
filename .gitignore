@@ -1,0 +1,8 @@
+.env
+.venv/
+_pycache/
+logs/messages.csv
+logs/n10_/
+logs/.png
+logs/_kpi.csv
+logs/*_traffic.csv
