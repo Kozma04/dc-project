@@ -12,7 +12,7 @@ After the one-time setup (sections 3 to 5):
 scripts/run_matrix.sh all
 ```
 
-This runs all 80 measured runs (60 core runs: 10/50/100 publishers x QoS 0/1 x steady/bursty x 5 seeds, plus 20 TLS runs) in randomized order, about 5 hours, and then writes all result tables and figures: `logs/summary_conditions.csv` (mean and 95 % confidence interval per condition) and `report/generated/` (the tables and figures of the report).
+This runs all 135 measured runs in randomized order: 60 core runs (10/50/100 publishers x QoS 0/1 x steady/bursty x 5 seeds), 20 TLS runs (extension A), 25 adaptive-reporting runs (extension B) and 30 impairment-sweep runs (extension C), about 8.5 hours. The report's runs were made as `scripts/run_matrix.sh core && scripts/run_matrix.sh tls` (80 runs, one session) and `scripts/run_matrix.sh extensions` (55 runs, one later session). It then writes all result tables and figures: `logs/summary_conditions.csv` (mean and 95 % confidence interval per condition) and `report/generated/` (the tables and figures of the report).
 
 ## 1. What the project does
 
@@ -205,7 +205,10 @@ scripts/run_midterm.sh                                                # the midt
 | `LOAD_MODE` | steady, bursty (5x rate for 10 s every 60 s) | steady |
 | `RUN_SEED` | run seed S; each publisher uses S + its device index | 101 |
 | `TLS` | 0, 1 (publishers and bridge use TLS 1.3 on port 8883) | 0 |
-| `STUDY` | label stored in the manifest (`core`, `tls`) | core |
+| `STUDY` | label stored in the manifest (`core`, `tls`, `sweep`, `adaptive`, `demo`) | core |
+| `NETEM_DELAY` / `NETEM_JITTER` / `NETEM_LOSS` | netem impairment of the publishers (extension C) | 20ms / 5ms / 1% |
+| `REPORT_MODE` | always, deadband: power meters send only when the value changed by >= `DEADBAND_W` (extension B) | always |
+| `DEADBAND_W` | dead-band in watts | 0 |
 | `SETTLE` / `DURATION` | seconds discarded / seconds measured | 15 / 120 |
 | `NETEM` | on, off (off is for debugging only) | on |
 
@@ -231,11 +234,14 @@ docker compose -f docker-compose.yml -f compose.workload.yml -f compose.run.yml 
 scripts/run_matrix.sh plan      # print the randomized run order, run nothing
 scripts/run_matrix.sh core      # 60 runs: 10/50/100 publishers x QoS 0/1 x steady/bursty x seeds 101, 202, 303, 404, 505
 scripts/run_matrix.sh tls       # 20 runs: 50/100 publishers, QoS 1, steady, TLS off/on x 5 seeds
-scripts/run_matrix.sh all       # core, then tls (about 5 hours), then all tables and plots
+scripts/run_matrix.sh sweep     # 30 runs, extension C: 50 publishers, QoS 1, steady, loss 0/1/3 % x delay 5/30 ms x 5 seeds
+scripts/run_matrix.sh adaptive  # 25 runs, extension B: 50 publishers, QoS 1, steady, dead-band 0/2/5/10/20 W x 5 seeds
+scripts/run_matrix.sh extensions  # sweep, then adaptive (about 3.5 hours)
+scripts/run_matrix.sh all       # core, tls, sweep, adaptive (about 8.5 hours), then all tables and plots
 SEEDS="101 202 303" scripts/run_matrix.sh core     # only three repetitions (quicker test)
 ```
 
-The run order is shuffled with the fixed order seed 909 and saved in `logs/matrix_plan_core.csv` and `logs/matrix_plan_tls.csv`. The script can be stopped with Ctrl+C and started again: runs that already have a complete manifest are skipped (`FORCE=1` repeats them). A run that fails is tried a second time. At the end it calls `analysis/summarize.py`.
+The run order is shuffled with the fixed order seed 909 and saved in `logs/matrix_plan_<study>.csv`. The script can be stopped with Ctrl+C and started again: runs that already have a complete manifest are skipped (`FORCE=1` repeats them). A run that fails is tried a second time. At the end it calls `analysis/summarize.py`.
 
 Do not use the computer for other heavy work while the matrix runs, and keep it on mains power: all timestamps and the CPU numbers come from this one machine.
 
@@ -364,16 +370,18 @@ Reduced core matrix: 3 publisher scales (10, 50, 100) x 2 QoS (0, 1) x 2 loads (
 * Bursty: each device reports at 5x its base rate for 10 s every 60 s.
 * Publisher PRNG seed = run seed + numeric device index; netem seed = the same value where supported. Subscriber subscribes at QoS 1.
 * Bursts start at every full wall-clock minute on all devices; the measured window starts 10 s before a burst.
-* TLS follow-up (after the core matrix): scales 50 and 100, QoS 1, steady load, TLS off and on, 5 seeds each (20 runs). Compare p50/p95, bytes per delivered message and broker CPU.
+* Extension A, TLS follow-up (after the core matrix): scales 50 and 100, QoS 1, steady load, TLS off and on, 5 seeds each (20 runs). Compare p50/p95, bytes per delivered message and broker CPU.
+* Extension B, adaptive reporting: 50 publishers, QoS 1, steady; the power meters send on change with a dead-band of 0, 2, 5, 10 or 20 W, 5 seeds each (25 runs). Every generated sample is logged in `logs/<RUN_ID>/sent/samples/`. Reported: power messages saved (%), total traffic saved against dead-band 0 (%), and the reconstruction error MAE (W) when the subscriber holds the last received value.
+* Extension C, impairment sweep: 50 publishers, QoS 1, steady; netem loss 0, 1, 3 % x delay 5, 30 ms (jitter 5 ms), 5 seeds each (30 runs). Reported: L1 p50/p95/p99, share of messages more than 180 ms late, E2E p95 and PDR.
 
-Everything in this plan is implemented: `scripts/run_matrix.sh all` runs the core matrix and the TLS follow-up and builds the tables and plots. All runs of one matrix should be made in one uninterrupted session (mains power, no sleep, no other heavy work), so that the machine's speed is the same for every compared run.
+Everything in this plan is implemented: `scripts/run_matrix.sh all` runs all four studies and builds the tables and plots (`table_adaptive.tex`, `fig_adaptive.png`, `table_sweep.tex`, `fig_sweep.png` for the extensions). All runs of one matrix should be made in one uninterrupted session (mains power, no sleep, no other heavy work), so that the machine's speed is the same for every compared run.
 
 ## 11. Final checklist
 
 * [ ] `docker compose down -v` and a fresh start work without manual steps (repeatability from a clean start)
 * [ ] `scripts/run_experiment.sh` completes; sanity check of `logs/messages_<RUN_ID>_kpi.csv`: `n_duplicates` is 0 at QoS 0, `pdr_percent` is 100 or very close (TCP repairs the 1 % loss), `L1_p50_ms` is around 20 to 30 ms (20 ms netem delay)
 * [ ] `logs/<RUN_ID>/netem_apply.txt` shows the `tc` command for every publisher and `netem_status.txt` shows dropped packets
-* [ ] `scripts/run_matrix.sh all` finished with "0 failed"; `logs/summary_runs.csv` has 60 core and 20 tls rows
+* [ ] `scripts/run_matrix.sh all` finished with "0 failed"; `logs/summary_runs.csv` has 60 core, 20 tls, 30 sweep and 25 adaptive rows
 * [ ] TLS runs: `tls_negotiated` in the manifest says `TLSv1.3`
 * [ ] `report/generated/` contains the tables and figures; `report/report.pdf` is rebuilt (`cd report && latexmk -g -pdf report.tex`; needs `sudo apt install -y texlive-latex-extra texlive-fonts-recommended lmodern latexmk`)
 * [ ] Grafana shows the three dashboards with live data during the demo
