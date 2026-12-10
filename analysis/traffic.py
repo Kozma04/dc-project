@@ -7,6 +7,8 @@ docker bridge that carries the broker traffic), both directions, incl. Ethernet/
   wire_bytes_per_msg    = sum(frame.len) / unique delivered messages of the WHOLE run (no settle cut)
   payload_bytes_per_msg = sum(tcp.len)   / unique delivered messages
 Writes logs/<run>_traffic.csv
+For runs with a manifest (scripts/run_experiment.sh) the same numbers, restricted to the
+measured window, are part of analysis/kpi.py --manifest and analysis/summarize.py.
 """
 import os, subprocess, sys
 import pandas as pd

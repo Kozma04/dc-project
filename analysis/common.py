@@ -66,3 +66,177 @@ def window(df, settle=0.0, duration=None):
     if duration:
         out = out[out["t_pub"] < start + duration * 1e9]
     return out.copy()
+
+
+# ---------------------------------------------------------------------------
+# Runs with a manifest (scripts/run_experiment.sh): absolute measured window,
+# sender-confirmed PDR, wire bytes inside the window, broker CPU.
+# ---------------------------------------------------------------------------
+import glob, json, subprocess
+
+# two-sided 95 % Student t quantiles for n-1 = 1..9 degrees of freedom
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
+
+
+def ci95(values):
+    """Half width of the 95 % confidence interval of the mean (NaN for fewer than 2 values)."""
+    s = pd.Series(values, dtype="float64").dropna()
+    n = len(s)
+    if n < 2:
+        return float("nan")
+    return T95.get(n - 1, 1.96) * s.std(ddof=1) / n ** 0.5
+
+
+def loadManifest(path):
+    """path = logs/<run>/manifest.json or logs/<run>. Returns (manifest dict, run dir, logs dir)."""
+    if os.path.isdir(path):
+        path = os.path.join(path, "manifest.json")
+    with open(path) as f:
+        man = json.load(f)
+    runDir = os.path.dirname(os.path.abspath(path))
+    return man, runDir, os.path.dirname(runDir)
+
+
+def absWindow(df, startNs, endNs):
+    """Keep messages PUBLISHED inside [startNs, endNs)."""
+    return df[(df["t_pub"] >= startNs) & (df["t_pub"] < endNs)].copy()
+
+
+def loadSent(runDir):
+    """Publisher-side logs (logs/<run>/sent/<device>.csv): one row per publish call."""
+    files = sorted(glob.glob(os.path.join(runDir, "sent", "*.csv")))
+    if not files:
+        return None
+    sent = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    return sent.drop_duplicates(subset=["device_id", "seq"])
+
+
+def wireBytes(pcap, startNs=None, endNs=None):
+    """Sum of frame.len / tcp.len of the frames in the pcap (optionally inside the window).
+    Counting rule: ALL captured frames (capture filter in capture_filter.txt), both directions,
+    including Ethernet/IP/TCP headers, TLS records and ACKs."""
+    cmd = ["tshark", "-r", pcap, "-T", "fields", "-e", "frame.len", "-e", "tcp.len"]
+    if startNs is not None:
+        cmd += ["-Y", "frame.time_epoch >= %.6f && frame.time_epoch < %.6f" % (startNs / 1e9, endNs / 1e9)]
+    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    wire, payload, packets = 0, 0, 0
+    for line in out.splitlines():
+        cols = line.split("\t")
+        if not cols[0]:
+            continue
+        wire += int(cols[0])
+        payload += int(cols[1]) if len(cols) > 1 and cols[1] else 0
+        packets += 1
+    return wire, payload, packets
+
+
+def cpuPercent(runDir, startNs, endNs):
+    """Average CPU load per container inside the window, in % of one core
+    (from logs/<run>/cpu.csv written by scripts/cpu_sample.py). Returns {container: (percent, cpu seconds)}."""
+    path = os.path.join(runDir, "cpu.csv")
+    if not os.path.exists(path):
+        return {}
+    cpu = pd.read_csv(path)
+    cpu = cpu[(cpu["t_ns"] >= startNs) & (cpu["t_ns"] <= endNs)]
+    res = {}
+    for name, g in cpu.groupby("container"):
+        g = g.sort_values("t_ns")
+        if len(g) < 2:
+            continue
+        dt = (g["t_ns"].iloc[-1] - g["t_ns"].iloc[0]) / 1e9
+        used = g["cpu_s"].iloc[-1] - g["cpu_s"].iloc[0]
+        if dt > 0:
+            res[name] = (100.0 * used / dt, used)
+    return res
+
+
+def runKpis(manifestPath, withTraffic=True):
+    """All KPIs of one run with a manifest. Returns a dict (one row of the summary)."""
+    man, runDir, logsDir = loadManifest(manifestPath)
+    runId = man["run_id"]
+    startNs, endNs = int(man["t_start_ns"]), int(man["t_end_ns"])
+    duration = (endNs - startNs) / 1e9
+
+    runs, _ = loadRuns(os.path.join(logsDir, "messages_" + runId + ".csv"), 0)
+    full = runs[0][1] if runs else pd.DataFrame(columns=["device_id", "seq", "t_pub", "t_sub", "t_db_ack"])
+    df = absWindow(full, startNs, endNs)
+    nReceived = len(df)
+    # QoS 1 duplicates = same (device_id, seq) more than once (one seq counter per device)
+    uniq = df.drop_duplicates(subset=["device_id", "seq"], keep="first").copy()
+    nUnique = len(uniq)
+    uniq["L1"] = (uniq["t_sub"] - uniq["t_pub"]) / 1e6
+    uniq["L2"] = (uniq["t_db_ack"] - uniq["t_sub"]) / 1e6
+    uniq["E2E"] = (uniq["t_db_ack"] - uniq["t_pub"]) / 1e6
+
+    sent = loadSent(runDir)
+    if sent is not None:
+        sentWin = absWindow(sent, startNs, endNs)
+        nSent = len(sentWin)
+        got = sentWin.merge(uniq[["device_id", "seq"]], on=["device_id", "seq"], how="inner")
+        nDelivered = len(got)
+        sentSource = "publisher sent log"
+        nRefused = int((sentWin["rc"] != 0).sum()) if "rc" in sentWin else 0
+    else:
+        g = uniq.groupby("device_id")["seq"]
+        nSent = int((g.max() - g.min() + 1).sum()) if nUnique else 0
+        nDelivered = nUnique
+        sentSource = "estimated from seq range"
+        nRefused = 0
+    pdr = 100.0 * nDelivered / nSent if nSent else float("nan")
+
+    def q(col, p):
+        return round(uniq[col].quantile(p), 2) if uniq[col].notna().any() else float("nan")
+
+    row = {
+        "run_id": runId, "study": man.get("study", ""), "publishers": man.get("publishers"),
+        "qos": man.get("qos"), "load": man.get("load"), "seed": man.get("run_seed"), "tls": man.get("tls", 0),
+        "duration_s": duration, "devices_seen": uniq["device_id"].nunique(),
+        "n_sent": nSent, "sent_source": sentSource, "n_refused_by_client": nRefused,
+        "n_received": nReceived, "n_unique": nUnique, "n_duplicates": nReceived - nUnique,
+        "n_dup_flag": int(df["mqtt_dup"].sum()) if "mqtt_dup" in df else 0,
+        "pdr_percent": round(pdr, 3),
+        "offered_msg_s": round(nSent / duration, 2), "throughput_msg_s": round(nUnique / duration, 2),
+        "n_db_acked": int(uniq["E2E"].notna().sum()),
+        "L1_p50_ms": q("L1", 0.50), "L1_p95_ms": q("L1", 0.95),
+        "L2_p50_ms": q("L2", 0.50), "L2_p95_ms": q("L2", 0.95),
+        "E2E_p50_ms": q("E2E", 0.50), "E2E_p95_ms": q("E2E", 0.95),
+        "E2E_mean_ms": round(uniq["E2E"].mean(), 2) if nUnique else float("nan"),
+    }
+
+    # Tail of L1: TCP retransmissions after a netem drop show up as messages that are
+    # roughly one retransmission timeout (>= 200 ms in Linux) late.
+    if nUnique:
+        row["L1_p99_ms"] = q("L1", 0.99)
+        row["L1_over_180ms_percent"] = round(100.0 * (uniq["L1"] > 180).mean(), 3)
+        slow = uniq.loc[uniq["L1"] > 60, "L1"]
+        row["L1_slow_median_ms"] = round(slow.median(), 1) if len(slow) else float("nan")
+        # bursty load: L1 p95 inside / outside the bursts (bursts = first 10 s of every wall-clock minute)
+        if man.get("load") == "bursty":
+            inBurst = (uniq["t_pub"] / 1e9) % 60 < 10
+            row["L1_p95_burst_ms"] = round(uniq.loc[inBurst, "L1"].quantile(0.95), 2)
+            row["L1_p95_between_ms"] = round(uniq.loc[~inBurst, "L1"].quantile(0.95), 2)
+        # bridge write batches: rows that share one t_db_ack were written in one request
+        acked = uniq[uniq["t_db_ack"].notna()]
+        if len(acked):
+            sizes = acked.groupby("t_db_ack").size()
+            row["batch_mean"] = round(sizes.mean(), 3)
+            row["batch_single_percent"] = round(100.0 * (sizes == 1).mean(), 2)
+
+    for name, (percent, used) in cpuPercent(runDir, startNs, endNs).items():
+        short = name.replace("dc_", "")
+        row["cpu_" + short + "_percent"] = round(percent, 3)
+        if short == "mosquitto" and nUnique:
+            row["cpu_mosquitto_ms_per_msg"] = round(1000.0 * used / nUnique, 4)
+
+    pcap = os.path.join(runDir, "capture.pcap")
+    if withTraffic and os.path.exists(pcap) and nUnique:
+        try:
+            wire, payload, packets = wireBytes(pcap, startNs, endNs)
+            row.update({"packets": packets, "wire_bytes": wire, "tcp_payload_bytes": payload,
+                        "wire_bytes_per_msg": round(wire / nUnique, 1),
+                        # all captured traffic (both directions, both legs) in kbit/s
+                        "wire_kbps": round(wire * 8 / duration / 1000.0, 2),
+                        "tcp_payload_bytes_per_msg": round(payload / nUnique, 1)})
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print("WARNING: no traffic statistics for", runId, "-", exc)
+    return row

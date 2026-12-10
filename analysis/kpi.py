@@ -7,21 +7,38 @@ Usage: python analysis/kpi.py logs/messages_<run>.csv [more files] [--settle 10]
   --last     only report the last run found in each file
   --sent     optional CSV (device_id,sent) with publisher-confirmed counts (only valid with --settle 0)
 Writes <file>_kpi.csv next to each input and prints a summary.
+
+Runs made with scripts/run_experiment.sh have a manifest with the exact measured window:
+       python analysis/kpi.py --manifest logs/<run>/manifest.json
+This uses the window stored in the manifest, the publisher sent logs (sender-confirmed PDR),
+the packet capture (bytes per delivered message) and cpu.csv (broker CPU).
 """
 import argparse, os
 import sys
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # find common.py wherever the script is started from
-from common import loadRuns, window
+from common import loadRuns, window, runKpis
 
 parser = argparse.ArgumentParser()
-parser.add_argument("files", nargs="+")
+parser.add_argument("files", nargs="*")
+parser.add_argument("--manifest", default=None)
 parser.add_argument("--settle", type=float, default=0.0)
-parser.add_argument("--duration", type=float, default=180.0)
+parser.add_argument("--duration", type=float, default=120.0)
 parser.add_argument("--split-gap", type=float, default=20.0)
 parser.add_argument("--last", action="store_true")
 parser.add_argument("--sent", default=None)
 args = parser.parse_args()
+
+if args.manifest:
+    row = runKpis(args.manifest)
+    logsDir = os.path.dirname(os.path.dirname(os.path.abspath(
+        args.manifest if args.manifest.endswith(".json") else os.path.join(args.manifest, "manifest.json"))))
+    pd.DataFrame([row]).to_csv(os.path.join(logsDir, "messages_" + row["run_id"] + "_kpi.csv"), index=False)
+    pd.set_option("display.width", 220)
+    print(pd.Series(row).to_string())
+    sys.exit(0)
+if not args.files:
+    parser.error("give a messages CSV or --manifest")
 
 allRows = []
 for path in args.files:

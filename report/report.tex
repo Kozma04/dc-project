@@ -1,0 +1,503 @@
+% Smart-Home Energy Monitoring over MQTT - project documentation
+% Build:  cd report && latexmk -g -pdf report.tex   (or: pdflatex report.tex, twice)
+% The result tables and plots in report/generated/ are written by
+%   python analysis/summarize.py logs
+% (called automatically at the end of scripts/run_matrix.sh). Until they exist,
+% the document shows a "pending" box in their place.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.4em}
+\sloppy\emergencystretch=4em
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% --- generated material -------------------------------------------------------
+\IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{%
+  \newcommand{\NumCoreRuns}{(pending)}\newcommand{\NumCoreConditions}{(pending)}%
+  \newcommand{\NumTlsRuns}{(pending)}\newcommand{\NumMessages}{(pending)}%
+  \newcommand{\NumDuplicates}{(pending)}\newcommand{\MinPdr}{(pending)}%
+  \newcommand{\RepsPerCondition}{(pending)}}
+\newcommand{\pendingbox}[1]{\fbox{\parbox{0.9\linewidth}{\centering\small\textbf{Pending measured results.}
+  This item (\code{#1}) is produced from the run logs by \code{scripts/run_matrix.sh}
+  (\code{analysis/summarize.py}). No value is shown here until it has been measured.}}}
+\newcommand{\gentable}[1]{\IfFileExists{generated/#1}{\resizebox{\linewidth}{!}{\input{generated/#1}}}{\pendingbox{report/generated/#1}}}
+\newcommand{\genfigure}[2][\linewidth]{\IfFileExists{generated/#2}{\includegraphics[width=#1]{generated/#2}}{\pendingbox{report/generated/#2}}}
+
+\title{\vspace{-1.2cm}\textbf{Smart-Home Energy Monitoring over MQTT}\\[2pt]\large QoS, Latency Budget and TLS Cost}
+\author{Costin-Cosmin Dumitru (Group 442G) \and Delia Ana-Maria Neagu (Group 441G) \and Dana-Teodora Orfescu (Group 441G)}
+\date{Final documentation, \today\\[-2pt]{\small (Sections 1--12: roadmap and midterm report of 9 November 2026; Sections 13--21: final project)}}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section{Project objective and selected variant}
+The objective of the project is to build and evaluate a real-time pipeline that carries a simulated smart-home appliance
+telemetry over MQTT into a time-series database and dashboard. In the context of the project, it will be studied how
+processes such as publisher scale, MQTT QoS and bursty load affect message latency, delivery and throughput. Later
+on, an estimate of the additional latency, traffic and broker CPU cost of TLS will be performed. It will be imposed to
+use timestamps with reference to the host machine. Furthermore, no discrete-event simulation (ns-3/Cooja) is in scope
+of the project.
+
+\textbf{Selected data path:} Python/paho-mqtt sensor measurement publishers in Docker containers $\rightarrow$ Eclipse Mosquitto $\rightarrow$
+Python subscriber/bridge $\rightarrow$ InfluxDB 2.x $\rightarrow$ Grafana. The MQTT topic pattern is \code{home/<room>/<device>/<metric>}.
+Each payload carries \code{device_id}, \code{seq} and \code{t_pub} (nanoseconds since Unix epoch). The bridge stores measurements
+\code{power}, \code{temperature} and \code{humidity}, tagged by \code{device_id} and \code{room}, with numeric field \code{value}.
+
+\section{Implementation status and next milestones}
+\textbf{Working baseline (P0):} Currently, Docker Compose is used to start Mosquitto, InfluxDB and Grafana. Three Python
+publisher containers are used in order to generate power, thermostat and ambient-sensor traffic while a Python bridge
+receives MQTT messages and sends measurements to InfluxDB. A Grafana panel is currently configured to display live
+power values. This provides the requested initial end-to-end pipeline evidence.
+
+\textbf{Functionality left to implement/validate:} scaling the workload to 10, 50 then 100 publishers, applying the specified
+device-side \code{tc netem} profile (20 ms delay, 5 ms jitter, 1\% loss), validating QoS 0/1 and steady/bursty modes, finalizing
+per-message instrumentation and KPI scripts, running the matrix and packet capture, building the overview/drill-down/KPI
+dashboards, measuring TLS on/off. The database path after the broker remains unimpaired so that network
+impairment is isolated to the device-to-broker leg.
+
+\section{Task allocation}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.4cm}X@{}}
+\toprule
+\textbf{Author} & \textbf{Primary responsibility and deliverables}\\
+\midrule
+\textbf{1. Costin-Cosmin Dumitru}\newline Infrastructure and observability &
+Maintaining Docker Compose and service configuration, configuring Mosquitto, InfluxDB buckets/tags and Grafana data source,
+own deployment instructions and live dashboard panels. Also needs to verify that the baseline results are repeatable from a clean start.\\
+\textbf{2. Delia Ana-Maria Neagu}\newline Workload and network &
+Implementing the sensor mix/rates and thermostat state-change messages, orchestrating 10, 50, 100 publishers, QoS 0/1,
+steady/bursty load and reproducible seeds, applying device-side \code{tc netem}, configuring the optional TLS comparison and
+collecting broker CPU observations.\\
+\textbf{3. Dana-Teodora Orfescu}\newline Instrumentation and analysis &
+Maintaining the bridge and CSV log with \code{device_id}, \code{seq}, \code{t_pub}, \code{t_sub} and \code{t_db_ack}, implementing KPI calculations and
+duplicate handling, capturing wire bytes with \code{tcpdump}/\code{tshark}, producing plots and integrating the report.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Shared task:} agreeing on the run manifest and data schema, reviewing each other's results, preserving raw logs/configuration,
+and jointly validating the final demo.
+
+\section{Reduced core experiment matrix}
+The reduced plan keeps all 12 combinations of the required core factors and lowers repetitions from five to three, due to
+the computational resources utilized in terms of CPU time. Each run lasts 120 s, preserving the assigned duration and
+capturing two 60-second burst cycles in bursty mode.
+
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}X@{}}
+\toprule
+\textbf{Factor} & \textbf{Levels / fixed setting}\\
+\midrule
+Publisher scale & 10, 50, 100 concurrent publishers. Using a repeatable 40\% power / 30\% thermostat / 30\% ambient mix (10: 4/3/3; 50: 20/15/15; 100: 40/30/30).\\
+MQTT QoS & Publisher PUBLISH QoS 0 or 1; subscriber subscribes at QoS 1. Report QoS 1 duplicates separately.\\
+Load & Steady; bursty = each device reports at 5$\times$ its base rate for 10 s every 60 s. Thermostat state-change events remain enabled.\\
+Network profile & Fixed for every core run on the publisher/device side only: 20 ms delay, 5 ms jitter, 1\% random loss. Broker-to-InfluxDB path: no impairment.\\
+Sensor defaults & Power: 1 Hz, 250 B JSON; thermostat: 0.5 Hz plus state-change messages; ambient: 0.5 Hz, 100 B JSON (within the specified 0.2--1 Hz range).\\
+Repetitions and seeds & 3 repetitions per factor combination; usage of seeds $S \in \{101, 202, 303\}$. Deriving each publisher's PRNG seed as $S+$ numeric device index and using the same $S$ for matched conditions. Setting the netem seed to $S$ where supported; recording the exact qdisc command and software version. Randomizing run order with fixed order seed 909.\\
+Run duration & 120 s of measured traffic per run, after a short connection/settling check.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Core matrix size and run-time estimate}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}X@{}}
+\toprule
+Factor combinations & 3 scales $\times$ 2 QoS $\times$ 2 loads = 12\\
+Measured runs & 12 combinations $\times$ 3 repetitions = 36\\
+Active measurement time & 36 $\times$ 120 s = 4,320 s = 72 min\\
+Practical estimate & About 95--100 min, assuming 30 s between runs (17.5 min total) plus 5--10 min for initial checks/export.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Arithmetic note:} the assignment's full matrix of 60 runs at 120 s/run equals 120 minutes of active measurement. The
+reduced matrix above performs 40\% fewer runs than the 60-run design; it is a first-pass estimate, with three rather than
+five repetitions.
+
+\section{KPIs and planned analysis}
+\begin{itemize}
+\item \textbf{Latency:} $L_1 = (t_{sub} - t_{pub})/10^6$ ms (device to subscriber) and $L_2 = (t_{db\_ack} - t_{sub})/10^6$ ms (subscriber to
+acknowledged database write). Reports of p50 and p95 from per-message records; Grafana refresh time is not a latency metric.
+\item \textbf{Packet Delivery Ratio (PDR):} 100$\times$ unique received sequence IDs / sender-confirmed published sequence IDs.
+Count QoS 1 duplicates separately; duplicates are not allowed, in order to no inflate PDR above 100\%.
+\item \textbf{Throughput:} unique messages received per second, measured at the subscriber for each scale/load condition; report
+each observed duplicates separately.
+\item \textbf{Traffic proxy:} captured bytes per unique delivered message from \code{tcpdump}/\code{tshark} at the broker-facing interface,
+using a documented capture filter and the same counting rule for all runs.
+\end{itemize}
+
+\section{TLS follow-up and completion criteria}
+After the core matrix of experiments is performed, a paired TLS comparison will be performed with TLS either disabled
+or enabled (TLS 1.2 or 1.3, locally generated CA and broker certificate): scales 50 and 100, QoS 1, steady load, three
+seeds per TLS state. This results in 12 additional 120 s runs (24 min active, about 30--35 min including transitions). $\Delta$
+p50/p95 latencies will be compared, as well as the difference of bytes per delivered message and broker CPU. The core
+and TLS plans together require 96 min of active measurement, which is approximately 125--135 min end-to-end under
+the overhead assumptions above.
+
+\textbf{Midterm objective:} to demonstrate the P0--P2 pipeline at 10 devices/QoS 0, reproducible CSV-based KPIs and one
+p50/p95 end-to-end latency plot. Final delivery additionally requires the full dashboard set, captured traffic statistics, a
+documented comparison across matrix conditions, and clear separation of measured results from estimates.
+
+\section{Progress report}
+\subsection{P0 Foundations}
+For the first report, 3 publishers are deployed in Docker containers and one Grafana panel is allocated, which provides a
+live feed of the power level, as per the figure below. Furthermore, the project repository can be accessed via GitHub, at
+the following URL: \url{https://github.com/Kozma04/dc-project}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{figures/grafana_power_live.png}
+\caption{Live feed of a simulated power level from a MQTT publisher}
+\end{figure}
+
+\section{Midterm implementation update (P1--P2)}
+The sections above describe the original roadmap and planned experiments. The following update records the implementation
+satisfying the requirements of the midterm target: ten devices, publisher QoS 0, steady reporting, the prescribed
+network impairment, and a reproducible latency analysis. The larger QoS/load/scale matrix and TLS study remain
+objectives for the final submission.
+
+\subsection{Costin-Cosmin Dumitru: infrastructure and observability}
+The Docker Compose foundation integrates the Mosquitto broker, InfluxDB, Grafana, and the Python MQTT--InfluxDB
+bridge. Service configuration uses the InfluxDB organization, bucket, URL, and access token supplied through the
+Compose environment. InfluxDB Data Explorer has been checked for incoming sensor measurements, and the existing
+Grafana dashboard displays live power telemetry. Thus, the data path required in P0 is available without adding an
+external network or discrete-event simulator. The bridge-to-database leg remains free of intentional netem impairment.
+
+\subsection{Delia Ana-Maria Neagu: workload and network impairment}
+A Compose workload generator creates separate publisher services using the Python paho-mqtt client. The confirmed
+ten-device configuration uses the sensor allocation in the table below. Each publisher uses a unique device identifier and
+monotonic sequence counter. Power and ambient JSON messages are padded to their specified byte sizes. Thermostats
+publish periodic temperatures and separate state transitions, with state values heating, idle, and cooling.
+
+\begin{table}[H]\centering
+\caption{Implemented midterm publishing mix (steady state, QoS 0).}
+\begin{tabular}{lcccl}
+\toprule
+Sensor & Devices & Period & Payload & Metric / additional events\\
+\midrule
+Power meter & 4 & 1 s & 250 B & power\\
+Thermostat & 3 & 2 s & variable & temperature; state on change\\
+Ambient sensor & 3 & 2 s & 100 B & humidity\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The nominal periodic rate is $4(1) + 3(0.5) + 3(0.5) = 7$ messages/s, excluding thermostat state transitions. The publisher
+Docker image includes \code{iproute2}, while the generated containers receive the \code{NET_ADMIN} capability. The reusable
+\code{scripts/netem.sh} provides apply, status and disable actions across all running workload services. Its device-side egress
+rule is \texttt{delay 20ms 5ms loss random 1\%}. The applied qdisc can be inspected per container; this does not imply a fixed 1\%
+application-message loss, because MQTT runs over TCP.
+
+\subsection{Dana-Teodora Orfescu: bridge logging and automation}
+The bridge subscribes to \texttt{home/\#}, captures \code{t_sub} at callback entry, and reads \code{t_pub} and \code{seq} from each payload.
+Numeric power, temperature and humidity messages are written to InfluxDB with room/device tags; the synchronous
+write API records \code{t_db_ack} only after the write succeeds. Thermostat state events remain in the MQTT CSV but have
+no database-acknowledgement timestamp, since they are not written as numeric measurements. The CSV also includes
+topic, qos, MQTT duplicate flag and a run identifier.
+
+A separate \code{scripts/run_midterm.sh} orchestrates service startup, packet capture, ten publishers, device-side impairment,
+cleanup and analysis. Each run has its own \code{messages_{RUN_ID}.csv} and manifest; \code{analysis/kpi.py}, \code{analysis/plot.py},
+and \code{analysis/traffic.py} implement the post-run processing. This makes runs easier to trace to their exact settings and
+recorded messages.
+
+\section{Midterm run procedure and validation}
+\subsection{Configuration and evidence}
+The automated midterm runner defaults to \code{RUN_SEED=101}, \code{PUBLISH_QOS=0}, and \code{LOAD_MODE=steady}. Its nominal plan
+allows 10 s for settling and selects a 120 s measurement window. The runner starts packet capture before publishers,
+applies netem after startup, and subsequently stops and removes workload containers. It saves a JSON manifest, qdisc
+status and, when capture succeeds, a broker-facing packet trace. The analysis scripts receive the same settling and
+duration arguments.
+
+\begin{table}[H]\centering
+\caption{Midterm evidence and its current verification status.}
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}Xp{4.2cm}@{}}
+\toprule
+Phase & Implementation evidence & Status\\
+\midrule
+P0 & Compose services, live InfluxDB data and power dashboard & Working baseline\\
+P1 & Ten workload services; publisher-side netem inspection & Verified in setup\\
+P2 & Run-specific CSV, synchronous database timestamps, KPI and plotting code & Implemented; outputs require final check\\
+Midterm plot & p50/p95 end-to-end latency based on the measured log & Figure pending measured export\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Measurement interpretation and limitations}
+End-to-end latency is measured only for records with a valid database acknowledgement:
+\begin{equation}
+L_{E2E} = \frac{t_{db\_ack} - t_{pub}}{10^6} = L_1 + L_2 \quad \text{milliseconds.}
+\end{equation}
+The report's p50 is the median of these values, and p95 is their 95th percentile. These statistics describe successfully
+stored measurements; messages lost before database acknowledgement are not represented in the latency distribution.
+Likewise, numeric-only sequence gaps must not be interpreted directly as packet loss, because thermostat state transitions
+consume sequence numbers. Sender-confirmed counts are required for a rigorous packet-delivery ratio. The local analysis
+additionally requires \code{pandas}, \code{numpy}, and \code{matplotlib} in the Python environment used to invoke the scripts.
+
+\section{Midterm latency result and figure}
+The midterm reporting target is one graph showing the end-to-end latency distribution, with p50 and p95 identified.
+The values below come from the measured midterm run \code{n10_q0_steady_s101_081552} (ten devices, QoS 0, steady load,
+seed 101, 10 s settling and 120 s measured), whose log, manifest and capture are kept in the repository.
+
+\begin{table}[H]\centering
+\caption{Run results, with 10 publishers.}
+\begin{tabular}{llll}
+\toprule
+Statistic & Measured value & Statistic & Measured value\\
+\midrule
+Valid samples & 876 & p50 (ms) & 28.17\\
+p95 (ms) & 34.03 & Mean (ms) & 28.03\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{figures/midterm_latency_p50_p95.png}
+\caption{End-to-end latency for ten devices, QoS 0, steady load, and publisher-side 20 ms delay, 5 ms jitter
+and 1\% loss (p50 and p95 per 10 s window, measured run \code{n10_q0_steady_s101_081552}).}
+\end{figure}
+
+\section{Evidence package and repeatability}
+The accompanying Grafana capture shows the evidence of the measurements being published to the InfluxDB database,
+and the simulated sensors working properly.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{figures/influx_data_explorer.png}
+\caption{Grafana dashboard fed from the InfluxDB power measurements (current, lowest and highest power, energy and cost).
+Screenshot from the project.}
+\end{figure}
+
+To reproduce the midterm measurement, the analysis environment must be prepared before the experiment starts. From
+the repository root, install \code{analysis/requirements.txt} into the active Python environment and check that \code{pandas},
+\code{numpy} and \code{matplotlib} can be imported. The executable permissions of \code{scripts/run_midterm.sh}, \code{scripts/netem.sh}
+and \code{scripts/capture.sh} must also be set. The runner can then be launched with its default settings. Its outputs will
+be retained together: the manifest, netem status, run-specific CSV, plot, KPI summary and optional packet capture.
+
+\section{Midterm assessment and next steps}
+The team has established the baseline pipeline and prepared the ten-device impaired workload, structured timing log,
+automated measured-run procedure and KPI/plot processing. The remaining acceptance check is to attach the successful
+analysis output to this report and demonstrate the live flow from publisher to Grafana. Comparing 50/100 publishers,
+QoS 1, bursty load and TLS overhead remains part of the subsequent full-project evaluation; those comparisons are not
+claimed as completed midterm results.
+
+% =============================================================================
+\clearpage
+\section{Contribution statement: what each member added}
+Each member owned one part of the project, as planned in Section 3, and can explain the whole project. The work up to
+the midterm is described in Section 8; this section lists what each member added for the final version.
+
+\subsection{Costin-Cosmin Dumitru: infrastructure and dashboards}
+\begin{itemize}
+\item \textbf{Dashboards stored as files.} The Grafana data source and three dashboards are now files in the
+\code{grafana/} folder, and Grafana loads them by itself at every start. \emph{Overview} shows the active devices, total
+house power, power per room, temperature and humidity, and a peak/off-peak comparison: the energy used and the average
+power in peak hours (07:00--22:00) and off-peak hours (22:00--07:00), plus the highest total power.
+\emph{Device drill-down} lets you pick a room and a device. \emph{Pipeline KPIs} shows the live latency, the PDR, the
+messages per second and how the bridge keeps up.
+\item \textbf{TLS broker configuration.} For the TLS runs, Mosquitto gets a second, encrypted port (8883) with a
+certificate (\code{mosquitto/mosquitto.tls.conf}, \code{compose.tls.yml}).
+\item \textbf{Instructions.} The README explains how to install, run and check everything.
+\end{itemize}
+
+\subsection{Delia Ana-Maria Neagu: workload and network}
+\begin{itemize}
+\item \textbf{50 and 100 publishers.} \code{generate_compose.py} creates the Compose files for 50 publishers
+(20 power / 15 thermostat / 15 ambient) and 100 publishers (40 / 30 / 30).
+\item \textbf{Bursts at the same time.} In bursty mode every device sends 5 times faster during the first 10 s of every
+minute of the clock, so all devices burst together.
+\item \textbf{Sent log.} Every publisher writes down each message it sends. This gives an exact count of sent messages
+for the delivery ratio (PDR).
+\item \textbf{Network impairment.} \code{netem.sh} adds 20 ms delay, 5 ms jitter and 1\% loss to the outgoing
+traffic of every publisher, for any number of publishers. Each publisher gets its own seed (run seed + device number),
+so the impairment can be repeated.
+\item \textbf{TLS and CPU.} \code{gen_certs.sh} creates a self-signed certificate authority (CA) and the broker
+certificate for TLS; publishers can connect with TLS 1.3.
+\code{cpu_sample.py} records the CPU time used by the broker, the bridge and InfluxDB every second.
+\item \textbf{Running the whole matrix.} \code{run_matrix.sh} runs all experiments in a random order that is always the
+same (order seed 909), skips runs that are already done and builds the results at the end. Delia ran all 80 runs.
+\end{itemize}
+
+\subsection{Dana-Teodora Orfescu: measurements and analysis}
+\begin{itemize}
+\item \textbf{Faster bridge.} Before, the bridge saved each message to InfluxDB before it could receive the next one.
+At about 150 messages/s it would have fallen behind, and the waiting time would have looked like network delay.
+Now it notes the arrival time (\code{t_sub}) at once and puts the message in a queue; a second thread saves the queued
+messages to InfluxDB together and notes \code{t_db_ack} when the database confirms.
+\item \textbf{One script per run.} \code{run_experiment.sh} does one complete run (see Section~\ref{sec:procedure}) and
+saves everything about it in \code{logs/<RUN_ID>/}.
+\item \textbf{Analysis.} \code{analysis/} computes the results of each run, and \code{summarize.py} computes the
+averages over the repetitions, the 95\% confidence intervals, the tables and the figures of this report.
+\end{itemize}
+
+\subsection{The three dashboards}
+Figures~\ref{fig:dash1}--\ref{fig:dash3} show the three Grafana dashboards with the data of the 80 measured runs
+(2 December 2026). They are a live view of what is stored in InfluxDB; the numbers in this report come from the CSV logs.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/dash_overview_1.png}\\[3pt]
+\includegraphics[width=\linewidth]{figures/dash_overview_2.png}
+\caption{\emph{DC 1 -- Overview}, 17:00--22:00 (all 80 runs). Total house power and power per room jump with the number
+of publishers (10, 50 or 100) in each run. Bottom row: stored messages per second, and the peak/off-peak comparison:
+47.7 kWh used in total, 10 kW average power and 19 kW at most. All runs were in peak hours, so there is no off-peak bar.}\label{fig:dash1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/dash_drilldown_1.png}\\[3pt]
+\includegraphics[width=\linewidth]{figures/dash_drilldown_2.png}
+\caption{\emph{DC 2 -- Device drill-down}, 17:10--17:12, during a run with 100 publishers and bursty load: the three
+kitchen devices. The bursts (17:10:00--17:10:10 and 17:11:00--17:11:10) are visible as faster changes. The short $L_1$
+peaks are 10 s averages that contain one late, resent message.}\label{fig:dash2}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/dash_kpi_1.png}\\[3pt]
+\includegraphics[width=\linewidth]{figures/dash_kpi_2.png}
+\caption{\emph{DC 3 -- Pipeline KPIs}, 17:00--22:00 (all 80 runs): $L_1$ p50/p95, messages per second, $L_2$, the
+bridge's batch size and queue, messages per second by sensor type, and the PDR computed from the stored sequence
+numbers (100.00\%).}\label{fig:dash3}
+\end{figure}
+
+\section{How the experiments were run}\label{sec:procedure}
+\textbf{The matrix.} Core: 3 scales (10, 50, 100 publishers) $\times$ 2 QoS (0, 1) $\times$ 2 loads (steady, bursty)
+= 12 conditions. TLS: 50 and 100 publishers, QoS 1, steady load, TLS off and on = 4 conditions. Every condition was run
+5 times, with the seeds 101, 202, 303, 404 and 505, so there are 60 + 20 = 80 runs. The roadmap planned 3 runs per
+condition to save time; we ran 5, as the project rules require. All 80 runs were made in one session on 2 December 2026
+(17:05--21:55), so the computer was in the same state for every run. Each run measures 120 s.
+
+\textbf{The traffic is synthetic:} our publishers generate it. This way the message rates, sizes and random values are
+exactly known and repeat with the same seed, which a recorded dataset would not give us.
+
+\textbf{One run} (\code{scripts/run_experiment.sh}):
+\begin{enumerate}
+\item Restart the broker and the bridge, so every run starts clean.
+\item Start the packet capture (\code{tcpdump}) and the CPU recorder.
+\item Start the publishers and wait until all of them send. Then turn on netem.
+\item Wait 15 s (warm-up, not measured: 11\% of the run, inside the required 10--20\%), then measure for 120 s. In bursty runs the measurement starts 10 s before a
+burst, so every bursty run contains the same two bursts.
+\item Stop everything and compute the results. Only messages sent during the 120 s are counted.
+\end{enumerate}
+
+\section{How the results are calculated}
+\begin{itemize}
+\item \textbf{Latency.} $L_1$ = arrival at the bridge $-$ sending time; $L_2$ = database confirmation $-$ arrival at the
+bridge; end-to-end (E2E) = $L_1 + L_2$. For each run we take the mean, p50 (the median) and p95 (95\% of the
+messages are faster).
+\item \textbf{PDR} = messages received / messages sent $\times$ 100, using the sent logs of the publishers. A message
+received twice is counted once and reported as a duplicate.
+\item \textbf{Throughput} = different messages received per second. \textbf{Offered load} = messages sent per second.
+\textbf{Traffic (kbps)} = all bytes captured during the 120 s $\times$ 8 / 120 s / 1000, in both directions.
+\textbf{Msgs/run} = messages received in one run, that is the number of samples behind each result.
+\item \textbf{Bytes per message} = all bytes captured during the 120 s (including headers and acknowledgements) / messages
+delivered.
+\item \textbf{Broker CPU} = CPU time used by Mosquitto during the 120 s / 120 s, in percent of one CPU core.
+\item \textbf{Average and confidence interval.} For each condition we average the 5 runs and give a 95\% confidence
+interval: mean $\pm$ 2.776 $\times$ standard deviation $/ \sqrt{5}$. A small interval means the 5 runs agreed.
+\end{itemize}
+
+\section{Results}\label{sec:core}
+All values below are measured, written to the tables by \code{analysis/summarize.py}. Values are mean $\pm$ 95\%
+confidence interval over 5 runs of 120 s each. In all 80 runs every message arrived (PDR 100\%, \NumMessages{} messages), there were no
+duplicates and no errors. netem dropped 0.89--1.32\% of the publishers' packets per run.
+
+\begin{table}[H]\centering
+\caption{Latency in ms. Pub. = number of publishers; Msgs/run = messages per run (samples). 5 runs of 120 s per row;
+offered load in Table~\ref{tab:coredel}.}\label{tab:corelat}
+\gentable{table_core_latency.tex}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Offered load, traffic, delivery, bytes per delivered message and broker CPU (\% of one core). Dupl. =
+duplicates over the 5 runs. 5 runs of 120 s per row; samples per run in Table~\ref{tab:corelat}.}\label{tab:coredel}
+\gentable{table_core_delivery.tex}
+\end{table}
+
+\begin{figure}[H]\centering
+\genfigure[0.75\linewidth]{fig_core_e2e.png}
+\caption{End-to-end latency (p50 and p95) by number of publishers. Colour = QoS, line style = load. Each point:
+5 runs of 120 s; offered load 7.3--121.8 messages/s and 880--14{,}600 messages per run (Tables~\ref{tab:corelat}
+and \ref{tab:coredel}).}\label{fig:e2e}
+\end{figure}
+
+\begin{figure}[H]\centering
+\genfigure[0.65\linewidth]{fig_burst_timeline.png}
+\caption{One bursty run per QoS with 100 publishers (120 s, offered load about 122 messages/s on average, about
+14{,}600 messages per run): messages per second and $L_1$ p95 over time. Grey = bursts.}\label{fig:burst}
+\end{figure}
+
+\section{What the results mean}
+\begin{enumerate}
+\item \textbf{$L_1$ comes from netem.} $L_1$ p50 is 21--22.5 ms in every condition, which is the 20 ms delay added by
+netem plus about 1--2 ms. The broker itself adds less than 1 ms.
+\item \textbf{The 1\% loss makes some messages late, not lost.} MQTT uses TCP, and TCP sends a lost packet again. So all
+messages arrived (PDR 100\%), but about 1\% of them arrived about 247 ms late: TCP waits a little more than 200 ms
+before it sends the lost packet again, and netem delays the new copy by 20 ms too. These late messages are fewer than 5\%, so they do not
+change p95.
+\item \textbf{QoS 1 costs bytes and broker CPU, not time.} $L_1$ is the same for QoS 0 and QoS 1. QoS 1 adds an
+acknowledgement (PUBACK) for every message, so it uses 77--137 more bytes per message and 37--65\% more broker CPU.
+There were no duplicates, because QoS 1 only resends a message after a broken connection, and no connection broke.
+\item \textbf{Nothing was overloaded.} Throughput always equals the offered load (up to 122 messages/s on average and
+about 365 messages/s during bursts at 100 publishers). The broker used at most 2.5\% of one CPU core.
+\item \textbf{Bursts hardly change the latency.} p95 is about the same for steady and bursty load
+(Figure~\ref{fig:burst}).
+\item \textbf{$L_2$ gets smaller when there are more messages.} We expected $L_2$ to grow with the load. Instead, it is
+highest with 10 publishers (about 9 ms) and lowest with 100 publishers (about 5 ms), and also lower with bursty than with
+steady load. In steady runs the bridge saves almost every message on its own, with 10 publishers as with 100, so the work
+per message is the same. Our
+explanation (not tested separately): when the laptop has little to do, its processor slows down and saves energy, so
+each database write takes longer. When it is busy, it stays fast. Because of $L_2$, the end-to-end latency is also
+highest with 10 publishers.
+\item \textbf{The mean latency is above the median.} The mean end-to-end latency is 2--4 ms higher than p50, because
+the about 1\% of late messages (around 247 ms) pull the average up.
+\end{enumerate}
+
+\section{TLS results}\label{sec:tls}
+20 runs: 50 and 100 publishers, QoS 1, steady load, TLS off and TLS on, 5 seeds each. All TLS connections used TLS 1.3.
+
+\begin{table}[H]\centering
+\caption{TLS off and on (mean $\pm$ 95\% confidence interval over 5 runs of 120 s). Offered load 36.6 messages/s at
+50 publishers and 73.2 messages/s at 100.}\label{tab:tls}
+\gentable{table_tls.tex}
+\end{table}
+
+Comparing each TLS run with the TLS-off run of the same seed:
+\begin{itemize}
+\item \textbf{Bytes:} +94 bytes per message at 50 publishers and +92 at 100 (about +12\%). TLS 1.3 adds 22 bytes to each
+encrypted block of data (record), and a QoS 1 message needs 4 of them (message and PUBACK, on two connections), so we expected
+about 88 bytes.
+\item \textbf{Latency:} no real difference (below 0.3 ms for p50 and p95). Encrypting a few hundred bytes takes
+microseconds.
+\item \textbf{Broker CPU:} +0.48 percentage points at 50 publishers (+30\%) and +0.61 at 100 (+25\%), because the broker
+has to decrypt and encrypt every message.
+\end{itemize}
+\textbf{In short:} TLS costs about 12\% more traffic and about 25--30\% more broker CPU, but no measurable delay.
+
+\section{Limitations}
+\begin{itemize}
+\item Everything runs on one laptop (Ubuntu under WSL2 on Windows), so small differences below 1 ms are not meaningful,
+and the processor's power saving affects $L_2$.
+\item netem only slows the traffic from the publishers to the broker, not the answers coming back.
+\item A first full set of runs was done in several sessions at different times of day; the later sessions were slower.
+It was discarded, and all 80 runs were repeated in one session.
+\item The TLS comparison does not include the time to open a TLS connection, because connections are opened before the
+measurement starts.
+\end{itemize}
+
+\section{How to repeat the experiments}
+One command runs all 80 runs and produces all result tables and figures (about 5 hours):
+\begin{verbatim}
+scripts/run_matrix.sh all
+\end{verbatim}
+Then \code{cd report && latexmk -g -pdf report.tex} rebuilds this report with the new results.
+The results are in \code{logs/}: \code{summary_conditions.csv} (averages), \code{summary_runs.csv} (one line per run)
+and one folder per run with all its logs.
+
+\end{document}
