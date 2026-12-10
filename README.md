@@ -409,7 +409,7 @@ Everything in this plan is implemented: `scripts/run_matrix.sh all` runs all fou
 
 ## 13. Team responsibilities
 
-* Costin-Cosmin Dumitru: infrastructure and observability (Docker Compose, Mosquitto, InfluxDB buckets and tags, Grafana data source and dashboards, deployment instructions, clean-start repeatability).
-* Delia Ana-Maria Neagu: workload and network (sensor mix and rates, 10/50/100 publishers, QoS and load modes, seeds, `tc netem`, TLS comparison, broker CPU).
-* Dana-Teodora Orfescu: instrumentation and analysis (bridge and CSV log, KPI calculation and duplicate handling, `tcpdump`/`tshark` capture, plots, report integration).
+* Costin-Cosmin Dumitru (Kozma04): infrastructure and observability (Docker Compose, Mosquitto, InfluxDB buckets and tags, Grafana data source and dashboards, deployment instructions, clean-start repeatability).
+* Delia Ana-Maria Neagu (delianeagu06): workload and network (sensor mix and rates, 10/50/100 publishers, QoS and load modes, seeds, `tc netem`, TLS comparison, broker CPU).
+* Dana-Teodora Orfescu (oddity112 & doty): instrumentation and analysis (bridge and CSV log, KPI calculation and duplicate handling, `tcpdump`/`tshark` capture, plots, report integration).
 * Shared: run manifest and data schema, reviewing each other's results, preserving raw logs and configuration, validating the final demo.
