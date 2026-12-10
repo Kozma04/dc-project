@@ -1,8 +1,5 @@
 .env
+Anaconda3-*.sh
+.pcap
 .venv/
-_pycache/
-logs/messages.csv
-logs/n10_/
-logs/.png
-logs/_kpi.csv
-logs/*_traffic.csv
+_pycache_/
