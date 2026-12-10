@@ -36,7 +36,7 @@ os.makedirs(outDir, exist_ok=True)
 rows = []
 for path in sorted(glob.glob(os.path.join(logsDir, "*", "manifest.json"))):
     man, runDir, _ = loadManifest(path)
-    if man.get("status") != "complete" or man.get("study") not in ("core", "tls"):
+    if man.get("status") != "complete" or man.get("study") not in ("core", "tls", "sweep", "adaptive"):
         continue
     row = runKpis(path, withTraffic=not args.no_traffic)
     row["date"] = man.get("date", "")
@@ -44,10 +44,10 @@ for path in sorted(glob.glob(os.path.join(logsDir, "*", "manifest.json"))):
     rows.append(row)
     print("read", row["run_id"])
 if not rows:
-    sys.exit("no complete core/tls runs with a manifest in " + logsDir)
+    sys.exit("no complete core/tls/sweep/adaptive runs with a manifest in " + logsDir)
 
 runs = pd.DataFrame(rows).sort_values("date")
-KEYS = ["study", "publishers", "qos", "load", "tls"]
+KEYS = ["study", "publishers", "qos", "load", "tls", "netem_delay", "netem_jitter", "netem_loss", "deadband_w"]
 runs = runs.drop_duplicates(subset=KEYS + ["seed"], keep="last")          # newest run per condition and seed
 runs = runs.sort_values(KEYS + ["seed"]).reset_index(drop=True)
 runs.to_csv(os.path.join(logsDir, "summary_runs.csv"), index=False)
@@ -58,7 +58,9 @@ METRICS = ["n_unique", "wire_kbps",
            "wire_bytes_per_msg", "tcp_payload_bytes_per_msg",
            "cpu_mosquitto_percent", "cpu_mosquitto_ms_per_msg", "cpu_bridge_percent", "cpu_influxdb_percent",
            "L1_p99_ms", "L1_over_180ms_percent", "L1_slow_median_ms", "L1_p95_burst_ms", "L1_p95_between_ms",
-           "batch_mean", "batch_single_percent"]
+           "batch_mean", "batch_single_percent",
+           "power_generated", "power_sent", "power_reduction_percent", "power_mae_w", "power_mae_percent",
+           "power_max_error_w"]
 METRICS = [m for m in METRICS if m in runs.columns]
 
 condRows = []
@@ -78,6 +80,8 @@ cond.to_csv(os.path.join(logsDir, "summary_conditions.csv"), index=False)
 
 core = cond[cond["study"] == "core"]
 tls = cond[cond["study"] == "tls"]
+sweep = cond[cond["study"] == "sweep"].copy()
+adaptive = cond[cond["study"] == "adaptive"].copy()
 
 # ---------------------------------------------------------------- paired TLS differences
 DELTA = [m for m in ["L1_p50_ms", "L1_p95_ms", "E2E_p50_ms", "E2E_p95_ms", "wire_bytes_per_msg",
@@ -136,8 +140,8 @@ def panels(metrics, name, zero=True, cols=3):
                         markeredgecolor="white", markeredgewidth=0.8, label="QoS %d, %s" % (qos, load))
         ax.set_xticks(range(len(SCALES)))
         ax.set_xticklabels(SCALES)
-        ax.set_xlabel("publishers")
-        ax.set_title(label, fontsize=9, loc="left")
+        ax.set_xlabel("number of publishers")
+        ax.set_ylabel(label)
         if zero:
             ax.set_ylim(bottom=0)
         if m == "pdr_percent":
@@ -180,8 +184,8 @@ if not tls.empty and tlsMetrics:
                             ha="center", fontsize=7, color=INK)
         ax.set_xticks(range(len(scales)))
         ax.set_xticklabels(scales)
-        ax.set_xlabel("publishers")
-        ax.set_title(label, fontsize=9, loc="left")
+        ax.set_xlabel("number of publishers")
+        ax.set_ylabel(label)
         ax.margins(y=0.15)
         ax.grid(axis="x", visible=False)
     handles, labels = axes[0][0].get_legend_handles_labels()
@@ -208,8 +212,8 @@ if not bursty.empty:
         label = "QoS %d (seed %s)" % (r["qos"], r["seed"])
         axes[0].plot(g.size() / 5.0, color=color, linewidth=2, label=label)
         axes[1].plot(g["L1"].quantile(0.95), color=color, linewidth=2, label=label)
-    axes[0].set_title("Throughput [unique msg/s], %d publishers, bursty load" % top["publishers"].iloc[0], fontsize=9, loc="left")
-    axes[1].set_title("L1 p95 [ms] per 5 s", fontsize=9, loc="left")
+    axes[0].set_ylabel("throughput [msg/s]")
+    axes[1].set_ylabel("L1 p95 [ms]")
     axes[1].set_xlabel("time in the measured window [s]")
     for ax in axes:
         ax.set_ylim(bottom=0)
@@ -307,20 +311,133 @@ if not delta.empty:
           "rrrrrr", lines, "")
 
 # counters used in the report text
+# ---------------------------------------------------------------- extension C: impairment sweep
+def ms(text):
+    return float(str(text).replace("ms", ""))
+
+
+def pct(text):
+    return float(str(text).replace("%", ""))
+
+
+if not sweep.empty:
+    sweep["delay_ms"] = sweep["netem_delay"].map(ms)
+    sweep["loss_pct"] = sweep["netem_loss"].map(pct)
+    sweep = sweep.sort_values(["delay_ms", "loss_pct"])
+    fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.2), squeeze=False)
+    for (delay, g), color, marker in zip(sweep.groupby("delay_ms"), (BLUE, ORANGE), ("o", "s")):
+        for ax, m, label in zip(axes[0], ["L1_p50_ms", "L1_p95_ms", "L1_over_180ms_percent"],
+                                ["L1 p50 [ms]", "L1 p95 [ms]", "messages > 180 ms late [%]"]):
+            if m + "_mean" not in g:
+                continue
+            ax.errorbar(g["loss_pct"], g[m + "_mean"], yerr=g[m + "_ci95"].fillna(0), color=color, marker=marker,
+                        linewidth=2, capsize=3, markersize=5, markeredgecolor="white", label="delay %d ms" % delay)
+            ax.set_xlabel("packet loss [%]")
+            ax.set_ylabel(label)
+            ax.set_xticks([0, 1, 3])
+    for ax in axes[0]:
+        ax.set_ylim(bottom=0)                            # after all lines, so the top still autoscales
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=8)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(os.path.join(outDir, "fig_sweep.png"), dpi=200)
+    plt.close(fig)
+    print("saved fig_sweep.png")
+    lines = ["%d & %g & %s & %s & %s & %s & %s & %s & %s \\\\" % (
+        r["delay_ms"], r["loss_pct"], count(r), pm(r, "L1_p50_ms"), pm(r, "L1_p95_ms"), pm(r, "L1_p99_ms"),
+        pm(r, "L1_over_180ms_percent", 2), pm(r, "E2E_p95_ms"), pm(r, "pdr_percent", 2))
+        for _, r in sweep.iterrows()]
+    table("table_sweep.tex",
+          "Delay [ms] & Loss [\\%] & Msgs/run & L1 p50 & L1 p95 & L1 p99 & $>$180 ms [\\%] & E2E p95 & PDR [\\%]",
+          "rrrrrrrrr", lines, "")
+
+# ---------------------------------------------------------------- extension B: adaptive reporting
+if not adaptive.empty and "power_reduction_percent_mean" in adaptive:
+    adaptive = adaptive.sort_values("deadband_w")
+    base = adaptive[adaptive["deadband_w"] == 0]
+    baseKbps = base["wire_kbps_mean"].iloc[0] if not base.empty and "wire_kbps_mean" in base else float("nan")
+    adaptive["traffic_saved_percent"] = 100.0 * (1 - adaptive["wire_kbps_mean"] / baseKbps) \
+        if "wire_kbps_mean" in adaptive else float("nan")
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.2), squeeze=False)
+    ax = axes[0][0]
+    ax.errorbar(adaptive["deadband_w"], adaptive["power_reduction_percent_mean"],
+                yerr=adaptive["power_reduction_percent_ci95"].fillna(0), color=BLUE, marker="o", linewidth=2,
+                capsize=3, markersize=5, markeredgecolor="white", label="power messages saved [%]")
+    if "traffic_saved_percent" in adaptive:
+        ax.plot(adaptive["deadband_w"], adaptive["traffic_saved_percent"], color=AQUA, marker="s", linewidth=2,
+                linestyle="--", markersize=5, markeredgecolor="white", label="all traffic saved [%]")
+    ax.set_xticks(adaptive["deadband_w"].tolist())
+    ax.set_xlabel("dead-band [W]")
+    ax.set_ylabel("reduction [%]")
+    ax.set_ylim(bottom=0)
+    ax.legend(fontsize=7, loc="lower right")
+    ax = axes[0][1]
+    ax.errorbar(adaptive["power_reduction_percent_mean"], adaptive["power_mae_w_mean"],
+                xerr=adaptive["power_reduction_percent_ci95"].fillna(0), yerr=adaptive["power_mae_w_ci95"].fillna(0),
+                color=ORANGE, marker="o", linewidth=2, capsize=3, markersize=5, markeredgecolor="white")
+    for _, r in adaptive.iterrows():
+        ax.annotate("%g W" % r["deadband_w"], (r["power_reduction_percent_mean"], r["power_mae_w_mean"]),
+                    xytext=(5, 4), textcoords="offset points", fontsize=7, color=INK)
+    ax.set_xlabel("power messages saved [%]")
+    ax.set_ylabel("reconstruction error MAE [W]")
+    ax.set_ylim(bottom=0)
+    fig.tight_layout()
+    fig.savefig(os.path.join(outDir, "fig_adaptive.png"), dpi=200)
+    plt.close(fig)
+    print("saved fig_adaptive.png")
+    lines = ["%g & %s & %s & %s & %s & %s & %s \\\\" % (
+        r["deadband_w"], pm(r, "power_sent", 0), pm(r, "power_reduction_percent"), pm(r, "wire_kbps"),
+        ("%.1f" % r["traffic_saved_percent"]) if not pd.isna(r.get("traffic_saved_percent", float("nan"))) else "--",
+        pm(r, "power_mae_w", 2), pm(r, "power_mae_percent", 2))
+        for _, r in adaptive.iterrows()]
+    table("table_adaptive.tex",
+          "Dead-band [W] & Power msgs sent/run & Power msgs saved [\\%] & Traffic [kbps] & Traffic saved [\\%] & MAE [W] & MAE [\\%]",
+          "rrrrrrr", lines, "")
+
 coreRuns = runs[runs["study"] == "core"]
 with open(os.path.join(outDir, "numbers.tex"), "w") as f:
     f.write("% generated by analysis/summarize.py - do not edit\n")
     f.write("\\newcommand{\\NumCoreRuns}{%d}\n" % len(coreRuns))
     f.write("\\newcommand{\\NumCoreConditions}{%d}\n" % len(core))
     f.write("\\newcommand{\\NumTlsRuns}{%d}\n" % len(tlsRuns))
-    f.write("\\newcommand{\\NumMessages}{%d}\n" % int(runs["n_unique"].sum()))
-    f.write("\\newcommand{\\NumDuplicates}{%d}\n" % int(runs["n_duplicates"].sum()))
-    f.write("\\newcommand{\\MinPdr}{%.2f}\n" % runs["pdr_percent"].min())
+    mainRuns = runs[runs["study"].isin(["core", "tls"])]
+    extRuns = runs[runs["study"].isin(["sweep", "adaptive"])]
+    f.write("\\newcommand{\\NumMessages}{%d}\n" % int(mainRuns["n_unique"].sum()))
+    f.write("\\newcommand{\\NumDuplicates}{%d}\n" % int(mainRuns["n_duplicates"].sum()))
+    f.write("\\newcommand{\\MinPdr}{%.2f}\n" % mainRuns["pdr_percent"].min())
+    # extensions B and C
+    f.write("\\newcommand{\\NumExtRuns}{%d}\n" % len(extRuns))
+    f.write("\\newcommand{\\NumExtMessages}{%d}\n" % int(extRuns["n_unique"].sum()))
+    if len(extRuns):
+        f.write("\\newcommand{\\ExtPdr}{%.2f--%.2f}\n" % (extRuns["pdr_percent"].min(), extRuns["pdr_percent"].max()))
+        f.write("\\newcommand{\\ExtDuplicates}{%d}\n" % int(extRuns["n_duplicates"].sum()))
+    words = {0: "Zero", 2: "Two", 5: "Five", 10: "Ten", 20: "Twenty"}
+    for _, r in adaptive.iterrows():
+        w = words.get(int(r["deadband_w"]))
+        if w and not pd.isna(r.get("power_reduction_percent_mean", float("nan"))):
+            f.write("\\newcommand{\\Saved%s}{%.0f}\n" % (w, r["power_reduction_percent_mean"]))
+            f.write("\\newcommand{\\Mae%s}{%.1f}\n" % (w, r["power_mae_w_mean"]))
+            f.write("\\newcommand{\\MaePct%s}{%.1f}\n" % (w, r["power_mae_percent_mean"]))
+            if not pd.isna(r.get("traffic_saved_percent", float("nan"))):
+                f.write("\\newcommand{\\Traffic%s}{%.0f}\n" % (w, r["traffic_saved_percent"]))
+    for _, r in sweep.iterrows():
+        name = "%sD%sL%s" % ("Sweep", {5: "Five", 30: "Thirty"}.get(int(r["delay_ms"]), "X"),
+                             {0: "Zero", 1: "One", 3: "Three"}.get(int(r["loss_pct"]), "X"))
+        for col, suffix in [("L1_p50_ms", "Pfifty"), ("L1_p95_ms", "Pninetyfive"), ("L1_over_180ms_percent", "Late")]:
+            if col + "_mean" in r and not pd.isna(r[col + "_mean"]):
+                f.write("\\newcommand{\\%s%s}{%.1f}\n" % (name, suffix, r[col + "_mean"]))
+    # ranges over the core runs, used in the text of the report
+    for col, name, digits in [("state_percent", "StatePercent", 1), ("L1_p50_state_ms", "StateLOneMedian", 0),
+                              ("L1_p95_without_state_ms", "LOnePNinetyFiveNoState", 0), ("L1_p95_ms", "LOnePNinetyFive", 0)]:
+        if col in coreRuns.columns and coreRuns[col].notna().any():
+            f.write("\\newcommand{\\%s}{%.*f--%.*f}\n" % (name, digits, coreRuns[col].min(), digits, coreRuns[col].max()))
     lo, hi = cond["runs"].min(), cond["runs"].max()
     f.write("\\newcommand{\\RepsPerCondition}{%s}\n" % (str(lo) if lo == hi else "%d--%d" % (lo, hi)))
 
 print()
-print("runs: %d core, %d tls -> %s" % (len(coreRuns), len(tlsRuns), os.path.join(logsDir, "summary_runs.csv")))
+print("runs: %d core, %d tls, %d sweep, %d adaptive -> %s" % (
+    len(coreRuns), len(tlsRuns), (runs["study"] == "sweep").sum(), (runs["study"] == "adaptive").sum(),
+    os.path.join(logsDir, "summary_runs.csv")))
 show = [c for c in KEYS + ["runs", "E2E_p50_ms_mean", "E2E_p95_ms_mean", "pdr_percent_mean",
                            "throughput_msg_s_mean", "wire_bytes_per_msg_mean", "cpu_mosquitto_percent_mean"]
         if c in cond.columns]

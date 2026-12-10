@@ -190,6 +190,9 @@ def runKpis(manifestPath, withTraffic=True):
     row = {
         "run_id": runId, "study": man.get("study", ""), "publishers": man.get("publishers"),
         "qos": man.get("qos"), "load": man.get("load"), "seed": man.get("run_seed"), "tls": man.get("tls", 0),
+        # impairment and reporting mode (older manifests: project defaults)
+        "netem_delay": man.get("netem_delay", "20ms"), "netem_jitter": man.get("netem_jitter", "5ms"),
+        "netem_loss": man.get("netem_loss", "1%"), "deadband_w": man.get("deadband_w", 0),
         "duration_s": duration, "devices_seen": uniq["device_id"].nunique(),
         "n_sent": nSent, "sent_source": sentSource, "n_refused_by_client": nRefused,
         "n_received": nReceived, "n_unique": nUnique, "n_duplicates": nReceived - nUnique,
@@ -210,6 +213,12 @@ def runKpis(manifestPath, withTraffic=True):
         row["L1_over_180ms_percent"] = round(100.0 * (uniq["L1"] > 180).mean(), 3)
         slow = uniq.loc[uniq["L1"] > 60, "L1"]
         row["L1_slow_median_ms"] = round(slow.median(), 1) if len(slow) else float("nan")
+        # thermostat state messages: sent right after a temperature message on the same connection
+        state = uniq["topic"].astype(str).str.endswith("/state") if "topic" in uniq else None
+        if state is not None and state.any():
+            row["state_percent"] = round(100.0 * state.mean(), 2)
+            row["L1_p50_state_ms"] = round(uniq.loc[state, "L1"].median(), 2)
+            row["L1_p95_without_state_ms"] = round(uniq.loc[~state, "L1"].quantile(0.95), 2)
         # bursty load: L1 p95 inside / outside the bursts (bursts = first 10 s of every wall-clock minute)
         if man.get("load") == "bursty":
             inBurst = (uniq["t_pub"] / 1e9) % 60 < 10
@@ -239,4 +248,45 @@ def runKpis(manifestPath, withTraffic=True):
                         "tcp_payload_bytes_per_msg": round(payload / nUnique, 1)})
         except (OSError, subprocess.CalledProcessError) as exc:
             print("WARNING: no traffic statistics for", runId, "-", exc)
+    row.update(adaptiveKpis(runDir, full, startNs, endNs))
     return row
+
+
+def adaptiveKpis(runDir, full, startNs, endNs):
+    """Extension B: traffic reduction and reconstruction error of the power series.
+
+    Uses logs/<run>/sent/samples/<device>.csv, written by every power meter: one row per
+    GENERATED sample (device_id, sample, t_gen, value, sent). The subscriber reconstructs the
+    power series by holding the last RECEIVED value (zero-order hold); the error of a sample is
+    |true value - held value|. MAE = mean error over the power samples generated in the window.
+    """
+    files = sorted(glob.glob(os.path.join(runDir, "sent", "samples", "*.csv")))
+    if not files:
+        return {}
+    samples = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    win = samples[(samples["t_gen"] >= startNs) & (samples["t_gen"] < endNs)].copy()
+    if win.empty:
+        return {}
+
+    received = full[full["topic"].astype(str).str.endswith("/power")].copy()
+    received = received.drop_duplicates(subset=["device_id", "seq"])
+    received["held"] = pd.to_numeric(received["value"], errors="coerce")
+    received = received.dropna(subset=["held"]).sort_values("t_pub")
+
+    win = win.sort_values("t_gen")
+    # last value received with t_pub <= t_gen + 50 ms (t_pub is taken a fraction of a ms after t_gen)
+    win["t_key"] = win["t_gen"] + 50_000_000
+    merged = pd.merge_asof(win, received[["device_id", "t_pub", "held"]].rename(columns={"t_pub": "t_key"}),
+                           on="t_key", by="device_id", direction="backward")
+    known = merged.dropna(subset=["held"])
+    err = (known["value"] - known["held"]).abs()
+
+    generated, sent = len(win), int(win["sent"].sum())
+    return {
+        "power_generated": generated,
+        "power_sent": sent,
+        "power_reduction_percent": round(100.0 * (1 - sent / generated), 2),
+        "power_mae_w": round(err.mean(), 3) if len(err) else float("nan"),
+        "power_mae_percent": round(100.0 * err.mean() / known["value"].mean(), 3) if len(err) else float("nan"),
+        "power_max_error_w": round(err.max(), 2) if len(err) else float("nan"),
+    }
