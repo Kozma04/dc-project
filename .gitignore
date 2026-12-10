@@ -1,5 +1,15 @@
 .env
 Anaconda3-*.sh
-.pcap
+*.pcap
 .venv/
-_pycache_/
+__pycache__/
+*.pyc
+# TLS material created by scripts/gen_certs.sh (never commit private keys)
+mosquitto/certs/*
+!mosquitto/certs/.gitkeep
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
