@@ -27,6 +27,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("logs", nargs="?", default="logs")
 parser.add_argument("--out", default=None)
 parser.add_argument("--no-traffic", action="store_true", help="skip tshark (faster)")
+parser.add_argument("--from-runs", default=None,
+                    help="rebuild tables and figures from an existing summary_runs.csv (no raw logs needed)")
 args = parser.parse_args()
 logsDir = os.path.abspath(args.logs)
 outDir = args.out or os.path.join(os.path.dirname(logsDir), "report", "generated")
@@ -34,7 +36,7 @@ os.makedirs(outDir, exist_ok=True)
 
 # ---------------------------------------------------------------- per-run table
 rows = []
-for path in sorted(glob.glob(os.path.join(logsDir, "*", "manifest.json"))):
+for path in [] if args.from_runs else sorted(glob.glob(os.path.join(logsDir, "*", "manifest.json"))):
     man, runDir, _ = loadManifest(path)
     if man.get("status") != "complete" or man.get("study") not in ("core", "tls", "sweep", "adaptive"):
         continue
@@ -43,6 +45,9 @@ for path in sorted(glob.glob(os.path.join(logsDir, "*", "manifest.json"))):
     row["netem"] = man.get("netem", "")
     rows.append(row)
     print("read", row["run_id"])
+if args.from_runs:
+    rows = pd.read_csv(args.from_runs).to_dict("records")
+    print("read %d runs from %s" % (len(rows), args.from_runs))
 if not rows:
     sys.exit("no complete core/tls/sweep/adaptive runs with a manifest in " + logsDir)
 
@@ -50,7 +55,8 @@ runs = pd.DataFrame(rows).sort_values("date")
 KEYS = ["study", "publishers", "qos", "load", "tls", "netem_delay", "netem_jitter", "netem_loss", "deadband_w"]
 runs = runs.drop_duplicates(subset=KEYS + ["seed"], keep="last")          # newest run per condition and seed
 runs = runs.sort_values(KEYS + ["seed"]).reset_index(drop=True)
-runs.to_csv(os.path.join(logsDir, "summary_runs.csv"), index=False)
+if not args.from_runs:
+    runs.to_csv(os.path.join(logsDir, "summary_runs.csv"), index=False)
 
 METRICS = ["n_unique", "wire_kbps",
            "L1_p50_ms", "L1_p95_ms", "L2_p50_ms", "L2_p95_ms", "E2E_p50_ms", "E2E_p95_ms", "E2E_mean_ms",
@@ -409,7 +415,8 @@ with open(os.path.join(outDir, "numbers.tex"), "w") as f:
     f.write("\\newcommand{\\NumExtRuns}{%d}\n" % len(extRuns))
     f.write("\\newcommand{\\NumExtMessages}{%d}\n" % int(extRuns["n_unique"].sum()))
     if len(extRuns):
-        f.write("\\newcommand{\\ExtPdr}{%.2f--%.2f}\n" % (extRuns["pdr_percent"].min(), extRuns["pdr_percent"].max()))
+        lo, hi = extRuns["pdr_percent"].min(), extRuns["pdr_percent"].max()
+        f.write("\\newcommand{\\ExtPdr}{%s}\n" % ("%.2f" % lo if round(lo, 2) == round(hi, 2) else "%.2f--%.2f" % (lo, hi)))
         f.write("\\newcommand{\\ExtDuplicates}{%d}\n" % int(extRuns["n_duplicates"].sum()))
     words = {0: "Zero", 2: "Two", 5: "Five", 10: "Ten", 20: "Twenty"}
     for _, r in adaptive.iterrows():

@@ -8,7 +8,7 @@ Usage (from the repository root):
 Device mix: 40 % power / 30 % thermostat / 30 % ambient.
 Every service reads the run settings from the environment of the shell that
 calls "docker compose" (RUN_SEED, PUBLISH_QOS, LOAD_MODE, MQTT_TLS, MQTT_PORT,
-RUN_ID), so one file per scale is enough for all runs.
+REPORT_MODE, DEADBAND_W, RUN_ID), so one file per scale is enough for all runs.
 """
 import argparse
 
@@ -84,6 +84,8 @@ for sensor_type, prefix, count, interval in device_groups:
             '      LOAD_MODE: "${LOAD_MODE:-steady}"',
             '      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"',
             '      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"',
+            '      REPORT_MODE: "${REPORT_MODE:-always}"',
+            '      DEADBAND_W: "${DEADBAND_W:-0}"',
             "      SENT_LOG_DIR: /app/sent",
             "    volumes:",
             "      - ./logs/${RUN_ID:-manual}/sent:/app/sent",

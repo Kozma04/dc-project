@@ -4,7 +4,12 @@
 #
 #   scripts/run_matrix.sh core      60 runs: 10/50/100 publishers x QoS 0/1 x steady/bursty x 5 seeds
 #   scripts/run_matrix.sh tls       20 runs: 50/100 publishers, QoS 1, steady, TLS off/on x 5 seeds
-#   scripts/run_matrix.sh all       core, then tls            (default)
+#   scripts/run_matrix.sh sweep     30 runs: extension C, 50 publishers, QoS 1, steady,
+#                                   loss 0/1/3 % x delay 5/30 ms x 5 seeds
+#   scripts/run_matrix.sh adaptive  25 runs: extension B, 50 publishers, QoS 1, steady,
+#                                   power-meter dead-band 0/2/5/10/20 W x 5 seeds
+#   scripts/run_matrix.sh extensions   sweep, then adaptive
+#   scripts/run_matrix.sh all       core, tls, sweep, adaptive (default)
 #   scripts/run_matrix.sh plan      only print the run order
 #
 # Environment:
@@ -41,8 +46,10 @@ export PYTHON_BIN
 case "$WHAT" in
     core) STUDIES=(core) ;;
     tls) STUDIES=(tls) ;;
-    all) STUDIES=(core tls) ;;
-    plan) STUDIES=(core tls) ;;
+    sweep) STUDIES=(sweep) ;;
+    adaptive) STUDIES=(adaptive) ;;
+    extensions) STUDIES=(sweep adaptive) ;;
+    all|plan) STUDIES=(core tls sweep adaptive) ;;
     *) sed -n '2,20p' "$0"; exit 2 ;;
 esac
 
@@ -66,12 +73,21 @@ STARTED=$(date +%s)
 done_runs=0; skipped=0; failed=0
 for study in "${STUDIES[@]}"; do
     total=$(($(wc -l < "logs/matrix_plan_${study}.csv") - 1))
-    while IFS=, read -r order _ n qos load seed tls; do
+    while IFS=, read -r order _ n qos load seed tls delay jitter loss deadband; do
         [[ "$order" == order ]] && continue
+        mode=always
+        [[ "$deadband" != 0 ]] && mode=deadband
+        [[ "$study" == adaptive ]] && mode=deadband          # dead-band 0 = send every sample, same code path
         label="[$study $order/$total] n=$n qos=$qos load=$load seed=$seed tls=$tls"
+        extra_keys=()
+        if [[ "$study" == sweep || "$study" == adaptive ]]; then
+            label="$label netem=$delay/$jitter/$loss dead-band=${deadband}W"
+            extra_keys=(netem_delay="$delay" netem_jitter="$jitter" netem_loss="$loss"
+                        report_mode="$mode" deadband_w="$deadband")
+        fi
         if [[ -z "${FORCE:-}" ]] && "$PYTHON_BIN" scripts/manifest.py find logs \
               study="$study" publishers="$n" qos="$qos" load="$load" run_seed="$seed" tls="$tls" \
-              settle_s="$SETTLE" duration_s="$DURATION" >/dev/null; then
+              settle_s="$SETTLE" duration_s="$DURATION" "${extra_keys[@]}" >/dev/null; then
             echo "$label: already complete, skipped"
             skipped=$((skipped + 1))
             continue
@@ -81,6 +97,8 @@ for study in "${STUDIES[@]}"; do
         ok=0
         for attempt in 1 2; do
             if STUDY="$study" N="$n" PUBLISH_QOS="$qos" LOAD_MODE="$load" RUN_SEED="$seed" TLS="$tls" \
+                 NETEM_DELAY="$delay" NETEM_JITTER="$jitter" NETEM_LOSS="$loss" \
+                 REPORT_MODE="$mode" DEADBAND_W="$deadband" \
                  scripts/run_experiment.sh < /dev/null; then
                 ok=1
                 break

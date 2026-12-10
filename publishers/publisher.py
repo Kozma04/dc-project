@@ -31,6 +31,21 @@ if MQTT_TLS_VERSION not in ("1.2", "1.3"):
 # Sender-side log (one row per publish call) used for the sender-confirmed PDR.
 SENT_LOG_DIR = os.getenv("SENT_LOG_DIR", "")
 
+# Extension B (adaptive reporting) for the power meters:
+#   REPORT_MODE=always    every sample is published (default)
+#   REPORT_MODE=deadband  a sample is published only when it differs from the last
+#                         PUBLISHED value by at least DEADBAND_W watts (send-on-change).
+# Every generated sample (published or not) is written to
+# <SENT_LOG_DIR>/samples/<device>.csv, so the analysis can compute the traffic
+# reduction and the reconstruction error (MAE) of the power series.
+REPORT_MODE = os.getenv("REPORT_MODE", "always").lower()
+DEADBAND_W = float(os.getenv("DEADBAND_W", "0"))
+
+if REPORT_MODE not in ("always", "deadband"):
+    raise ValueError("REPORT_MODE must be always or deadband")
+if DEADBAND_W < 0:
+    raise ValueError("DEADBAND_W must be >= 0")
+
 DEVICE_ID = os.environ["DEVICE_ID"]
 ROOM = os.environ["ROOM"]
 SENSOR_TYPE = os.environ["SENSOR_TYPE"].lower()
@@ -259,6 +274,15 @@ def run_power_meter(publisher):
     sample = 0
     run_start = time.monotonic()
     next_deadline = run_start
+    last_sent = None
+    sample_log = None
+
+    if SENT_LOG_DIR:
+        folder = os.path.join(SENT_LOG_DIR, "samples")
+        os.makedirs(folder, exist_ok=True)
+        sample_log = open(os.path.join(folder, f"{DEVICE_ID}.csv"), "a", buffering=1)
+        if sample_log.tell() == 0:
+            sample_log.write("device_id,sample,t_gen,value,sent\n")
 
     while True:
         watts = round(
@@ -267,13 +291,26 @@ def run_power_meter(publisher):
             + rng.uniform(-6, 6),
             2,
         )
+        t_gen = time.time_ns()
 
-        publisher.publish(
-            metric="power",
-            value=watts,
-            unit="W",
-            target_bytes=250,
+        # send-on-change: skip the sample if it is within the dead-band of the last sent value
+        send = (
+            REPORT_MODE == "always"
+            or last_sent is None
+            or abs(watts - last_sent) >= DEADBAND_W
         )
+
+        if send:
+            publisher.publish(
+                metric="power",
+                value=watts,
+                unit="W",
+                target_bytes=250,
+            )
+            last_sent = watts
+
+        if sample_log is not None:
+            sample_log.write(f"{DEVICE_ID},{sample},{t_gen},{watts},{int(send)}\n")
 
         sample += 1
 
@@ -356,7 +393,8 @@ def main():
     print(
         f"[{DEVICE_ID}] type={SENSOR_TYPE}, "
         f"room={ROOM}, interval={INTERVAL}s, QoS={QOS}, seed={SEED}, "
-        f"load={LOAD_MODE}, tls={int(MQTT_TLS)}",
+        f"load={LOAD_MODE}, tls={int(MQTT_TLS)}, report={REPORT_MODE}"
+        + (f" (dead-band {DEADBAND_W} W)" if REPORT_MODE == "deadband" else ""),
         flush=True,
     )
 

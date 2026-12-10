@@ -15,7 +15,9 @@
 #   SETTLE       seconds discarded before the measured window    (default 15)
 #   DURATION     measured seconds                                (default 120)
 #   NETEM        on | off  (off = no impairment, for debugging only)     (default on)
-#   NETEM_DELAY / NETEM_JITTER / NETEM_LOSS   see scripts/netem.sh
+#   NETEM_DELAY / NETEM_JITTER / NETEM_LOSS   impairment (default 20ms / 5ms / 1%), see scripts/netem.sh
+#   REPORT_MODE  always | deadband  (extension B, power meters only)  (default always)
+#   DEADBAND_W   dead-band in watts for REPORT_MODE=deadband        (default 0)
 #
 # What is measured: only messages PUBLISHED inside the window [t_start, t_end)
 # are analysed. The window starts SETTLE seconds after netem is active on all
@@ -56,12 +58,16 @@ STUDY=${STUDY:-core}
 SETTLE=${SETTLE:-15}
 DURATION=${DURATION:-120}
 NETEM=${NETEM:-on}
+export NETEM_DELAY=${NETEM_DELAY:-20ms} NETEM_JITTER=${NETEM_JITTER:-5ms} NETEM_LOSS=${NETEM_LOSS:-1%}
+export REPORT_MODE=${REPORT_MODE:-always} DEADBAND_W=${DEADBAND_W:-0}
 
 case "$N" in 10|50|100) ;; *) echo "ERROR: N must be 10, 50 or 100" >&2; exit 2 ;; esac
 case "$PUBLISH_QOS" in 0|1) ;; *) echo "ERROR: PUBLISH_QOS must be 0 or 1" >&2; exit 2 ;; esac
 case "$LOAD_MODE" in steady|bursty) ;; *) echo "ERROR: LOAD_MODE must be steady or bursty" >&2; exit 2 ;; esac
 case "$TLS" in 0|1) ;; *) echo "ERROR: TLS must be 0 or 1" >&2; exit 2 ;; esac
 case "$NETEM" in on|off) ;; *) echo "ERROR: NETEM must be on or off" >&2; exit 2 ;; esac
+case "$REPORT_MODE" in always|deadband) ;; *) echo "ERROR: REPORT_MODE must be always or deadband" >&2; exit 2 ;; esac
+[[ "$DEADBAND_W" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "ERROR: DEADBAND_W must be a number of watts" >&2; exit 2; }
 grep -q '^INFLUXDB_TOKEN=.' .env 2>/dev/null || { echo "ERROR: .env with INFLUXDB_TOKEN is missing (README section 4)." >&2; exit 1; }
 
 if [[ "$N" == 10 ]]; then
@@ -82,7 +88,15 @@ fi
 export MQTT_TLS_VERSION=${MQTT_TLS_VERSION:-1.3}
 export BURST_ALIGN=wallclock
 
-RUN_ID="${STUDY}_n${N}_q${PUBLISH_QOS}_${LOAD_MODE}_s${RUN_SEED}_tls${TLS}_$(date +%m%d%H%M%S)"
+# the impairment and the reporting mode appear in the run name when they differ from the defaults
+NAME_EXTRA=""
+if [[ "$NETEM_DELAY/$NETEM_JITTER/$NETEM_LOSS" != "20ms/5ms/1%" ]]; then
+    NAME_EXTRA="${NAME_EXTRA}_d${NETEM_DELAY%ms}j${NETEM_JITTER%ms}l${NETEM_LOSS%\%}"
+fi
+if [[ "$REPORT_MODE" == deadband ]]; then
+    NAME_EXTRA="${NAME_EXTRA}_db${DEADBAND_W}"
+fi
+RUN_ID="${STUDY}_n${N}_q${PUBLISH_QOS}_${LOAD_MODE}_s${RUN_SEED}_tls${TLS}${NAME_EXTRA}_$(date +%m%d%H%M%S)"
 export RUN_ID
 OUT="logs/$RUN_ID"                         # manifest, pcap, cpu, sent logs of this run
 CSV="logs/messages_${RUN_ID}.csv"          # written by the bridge container
@@ -94,13 +108,15 @@ N_SERVICES=$(echo "$WORKLOADS" | wc -l)
 [[ "$N_SERVICES" == "$N" ]] || { echo "ERROR: $WORKLOAD_FILE has $N_SERVICES publishers, expected $N" >&2; exit 1; }
 
 NETEM_RULE="none (NETEM=off)"
-[[ "$NETEM" == on ]] && NETEM_RULE="delay ${NETEM_DELAY:-20ms} ${NETEM_JITTER:-5ms} loss random ${NETEM_LOSS:-1%}, publisher egress (scripts/netem.sh)"
+[[ "$NETEM" == on ]] && NETEM_RULE="delay ${NETEM_DELAY} ${NETEM_JITTER} loss random ${NETEM_LOSS}, publisher egress (scripts/netem.sh)"
 
 "$PYTHON_BIN" scripts/manifest.py set "$MANIFEST" \
     run_id="$RUN_ID" status=started study="$STUDY" \
     publishers="$N" qos="$PUBLISH_QOS" load="$LOAD_MODE" run_seed="$RUN_SEED" tls="$TLS" \
     settle_s="$SETTLE" duration_s="$DURATION" \
     netem="$NETEM_RULE" workload_file="$WORKLOAD_FILE" \
+    netem_delay="$NETEM_DELAY" netem_jitter="$NETEM_JITTER" netem_loss="$NETEM_LOSS" \
+    report_mode="$REPORT_MODE" deadband_w="$DEADBAND_W" \
     date="$(date -Is)" docker="$(docker --version)" kernel="$(uname -r)" \
     git="$(git rev-parse --short HEAD 2>/dev/null || echo n/a)"
 

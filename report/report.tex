@@ -78,7 +78,7 @@ Delia Ana-Maria Neagu & Group 441G\\
 Dana-Teodora Orfescu & Group 441G\\
 \end{tabular}\par}
 \vspace{2cm}
-{\large Submission date: \today\par}
+{\large Submission date: December 11, 2026\par}
 \vspace{0.4cm}
 {\large GitHub repository: \url{https://github.com/Kozma04/dc-project}\par}
 \vfill
@@ -97,9 +97,9 @@ packets; the 1\% loss only makes about 1\% of messages arrive about 247~ms late.
 latency was 21--22.5~ms in every condition, almost exactly the netem delay, so the broker adds less than 1~ms. QoS~1
 costs 77--137 more bytes per message and more broker CPU, but no extra latency. TLS 1.3 adds about 12\% traffic and
 25--30\% broker CPU, but no measurable delay. Two optional extensions used \NumExtRuns{} more runs at 50 publishers
-with QoS~1: send-on-change reporting of the power meters saved \SavedTen\% of their messages with a 10~W dead-band, at
-a reconstruction error of \MaeTen~W; and a sweep of loss (0, 1, 3\%) and delay (5, 30~ms) showed how the latency
-follows the link.
+with QoS~1: send-on-change reporting of the power meters saved \SavedTen\% of their messages (\TrafficTen\% of all
+traffic) with a 10~W dead-band, for a mean error of \MaeTen~W; and in a sweep of loss (0, 1, 3\%) and delay (5,
+30~ms) the median delay followed the link delay, while the share of late messages followed the loss rate.
 
 \clearpage
 % =============================================================================
@@ -110,18 +110,18 @@ connection to a central broker. Before such a system is used, it is important to
 arrives when there are more devices, when the network loses packets, and when devices send in bursts, and what
 encryption costs. These numbers decide, for example, whether a dashboard really shows the current state of the house.
 
-\textbf{Objectives.} (1) Build a working pipeline from simulated devices to a database and live dashboards.
+\textbf{Objectives}: (1) Build a working pipeline from simulated devices to a database and live dashboards.
 (2) Measure the latency, delivery ratio, throughput and traffic of this pipeline under a fixed, realistic network
 impairment. (3) Compare 10, 50 and 100 publishers, MQTT QoS 0 and 1, and steady and bursty load in a complete
 experiment matrix with repetitions and confidence intervals. (4) As extensions, measure the cost of TLS in latency,
 bytes and broker CPU (A), the traffic saved by send-on-change reporting and the error it causes (B), and how latency
 and delivery change with the link loss and delay (C).
 
-\textbf{Scope.} Everything runs on one computer in real time with Docker; there is no network simulator. The traffic is
+\textbf{Scope}: Everything runs on one computer in real time with Docker; there is no network simulator. The traffic is
 synthetic: our publishers generate it, so rates, sizes and random values are known exactly and repeat with the same
 seed. Only the link from the devices to the broker is impaired; the path from the broker to the database is not.
 
-\textbf{Questions investigated.}
+\textbf{Questions investigated}:
 \begin{itemize}
 \item[Q1] How large is each part of the delay (device to subscriber, subscriber to database), and what causes it?
 \item[Q2] Do 1\% packet loss and QoS 0 lead to lost messages, and what does QoS~1 change?
@@ -153,7 +153,7 @@ load data sources and dashboards from files (provisioning) [11]. \textbf{TLS 1.3
 record carries a 5-byte header, a 1-byte content type and a 16-byte authentication tag, 22 bytes in total with AES-GCM
 [12]. \textbf{Docker Compose} starts several containers from one configuration file [13].
 
-\textbf{Statistics.} We report the median (p50) and the 95th percentile (p95) of the latency, because an average hides
+\textbf{Statistics}: We report the median (p50) and the 95th percentile (p95) of the latency, because an average hides
 slow outliers. Each condition is repeated $n=5$ times; we give the mean of the five runs and a 95\% confidence interval,
 $\bar{x} \pm t_{0.975,\,4} \cdot s/\sqrt{5}$ with $t_{0.975,\,4}=2.776$ (Student's $t$ distribution) [14].
 
@@ -163,38 +163,12 @@ Figure~\ref{fig:arch} shows the system. All components run as Docker containers 
 under WSL2, Linux kernel 6.18, Docker 29.1.3) and share one clock, so delays can be computed by subtracting timestamps.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.35cm, fill=#1},
-  box/.default=white,
-  arr/.style={-{Stealth[length=2mm]}, thick},
-  lab/.style={font=\scriptsize, align=center}]
-\node[box=blue!6, text width=2.75cm] (pub) {\textbf{Publishers}\\10 / 50 / 100 containers\\power, thermostat, ambient\\Python, paho-mqtt\\sent log per device};
-\node[box=red!8, text width=1.45cm, right=0.3cm of pub] (netem) {\textbf{netem}\\on each eth0\\20 ms $\pm$ 5 ms\\1\% loss};
-\node[box=orange!10, text width=1.9cm, right=0.95cm of netem] (mq) {\textbf{Mosquitto}\\broker 2.1\\:1883 MQTT\\:8883 MQTT/TLS};
-\node[box=green!8, text width=2.6cm, right=0.95cm of mq] (br) {\textbf{Bridge}\\subscribes \texttt{home/\#}, QoS 1\\takes \texttt{t\_sub}\\queue + writer thread};
-\node[box=gray!8, text width=1.6cm, right=0.75cm of br] (csv) {\textbf{CSV log}\\one row\\per message};
-\node[box=violet!8, text width=2.6cm, below=1.0cm of br] (db) {\textbf{InfluxDB 2.7}\\bucket \texttt{energy}\\confirms the write\\$\rightarrow$ \texttt{t\_db\_ack}};
-\node[box=violet!4, text width=1.6cm, below=1.0cm of csv] (gf) {\textbf{Grafana 11.6}\\3 dashboards};
-\node[box=gray!8, text width=2.75cm, below=1.0cm of pub] (run) {\textbf{Run scripts}\\\texttt{run\_matrix.sh}\\\texttt{run\_experiment.sh}\\manifest per run};
-\node[box=gray!8, text width=2.7cm, below=1.0cm of mq] (mon) {\textbf{Measurement}\\\texttt{tcpdump} on the\\Docker bridge;\\CPU sampler (1/s)};
-\draw[arr] (pub) -- (netem);
-\draw[arr] (netem) -- node[lab, above]{publish} (mq);
-\draw[arr] (mq) -- node[lab, above]{forward} (br);
-\draw[arr] (br) -- (csv);
-\draw[arr] (br) -- node[lab, right]{HTTP write\\(batch)} (db);
-\draw[arr] (db) -- node[lab, above]{Flux} (gf);
-\draw[arr, dashed] (run) -- node[lab, right]{start, stop,\\settings} (pub);
-\draw[arr, dashed] (mon) -- node[lab, right]{packets,\\CPU} (mq);
-\node[lab, below=0.08cm of netem, text=red!60!black] {impaired\\link};
-\node[draw, dashed, rounded corners, inner sep=5pt, fit=(pub)(csv)(run)(gf),
-      label={[font=\scriptsize]above left:one laptop, one Docker network, one clock}] {};
-\end{tikzpicture}
-\caption{System architecture and data flow. Only the traffic leaving the publishers is impaired by netem. Solid arrows:
-data path; dashed arrows: experiment control and measurement.}\label{fig:arch}
+\includegraphics[width=0.95\linewidth]{figures/architecture_sketch.png}
+\caption{System architecture and data flow. Publishers, broker, bridge, InfluxDB and Grafana are Docker containers on
+the same laptop; the blocks are described below. Only the traffic leaving the publishers goes through netem.}\label{fig:arch}
 \end{figure}
 
-\textbf{Components and data flow.}
+\textbf{The blocks of Figure~\ref{fig:arch}:}
 \begin{itemize}
 \item \textbf{Publishers} (\code{publishers/publisher.py}). Each container is one device. Power meters send 250-byte
 JSON messages every 1~s; thermostats send their temperature every 2~s and an extra \code{state} message (heating, idle,
@@ -207,11 +181,15 @@ the last value it sent (send-on-change); every generated sample, sent or not, is
 \item \textbf{netem} (\code{scripts/netem.sh}) sets \texttt{delay 20ms 5ms loss random 1\%} on the network interface of
 every publisher container, with its own seed. For extension~C, delay, jitter and loss are set per run
 (\code{NETEM_DELAY}, \code{NETEM_JITTER}, \code{NETEM_LOSS}).
-\item \textbf{Broker.} Mosquitto listens on port 1883, and on port 8883 with TLS for the TLS runs.
-\item \textbf{Bridge} (\code{bridge/bridge.py}). It subscribes to \texttt{home/\#} with QoS~1, notes the arrival time
+\item \textbf{MQTT broker}: Mosquitto 2.1 listens on port 1883 (plain MQTT), and on port 8883 with TLS~1.3 for the
+TLS runs. It forwards every message to the bridge, with the QoS the publisher used (0 or 1).
+\item \textbf{Bridge} (\code{bridge/bridge.py}): It subscribes to \texttt{home/\#} with QoS~1, notes the arrival time
 \code{t_sub} first, and puts the message into a queue. A writer thread writes all waiting messages to InfluxDB in one
 request and notes \code{t_db_ack} when InfluxDB confirms it. It then writes one CSV row per message:
-\code{device_id, seq, t_pub, t_sub, t_db_ack, topic, qos, value, mqtt_dup, run_id}.
+\code{device_id, seq, t_pub, t_sub, t_db_ack, topic, qos, value, mqtt_dup, run_id}. The two arrows marked
+\emph{Bridge} in Figure~\ref{fig:arch} are this one program.
+\item \textbf{CSV log} (\code{logs/messages_<RUN_ID>.csv}): one row per received message. All latency and delivery
+results are computed from it.
 \item \textbf{InfluxDB} stores one measurement per metric (\code{power}, \code{temperature}, \code{humidity}) with the
 tags \code{device_id} and \code{room} and the fields \code{value}, \code{seq} and \code{l1_ms}.
 \item \textbf{Grafana} loads its data source and three dashboards from files: \emph{Overview} (total house power,
@@ -219,7 +197,19 @@ power per room, temperature, humidity, peak/off-peak energy), \emph{Device drill
 (latency, PDR, messages per second). Screenshots are in Appendix~\ref{app:dash}.
 \end{itemize}
 
-\textbf{Key design choices.}
+\textbf{Other elements:}
+\begin{itemize}
+\item \textbf{Run scripts}: \code{run_experiment.sh} does one measured run: it starts the containers with the chosen
+settings (number of publishers, QoS, load, seed, TLS, netem delay and loss, dead-band), applies netem, fixes the measured
+window and writes a manifest with all settings. \code{run_matrix.sh} runs a whole study (core, tls, sweep, adaptive) in
+randomized order and then calls the analysis.
+\item \textbf{Measurement}: \code{tcpdump} records every packet on the Docker network (for bytes per message and
+traffic), and a sampler reads the CPU time of the broker, bridge and InfluxDB containers once per second.
+\item \textbf{One machine, one clock}: All containers share the laptop's clock, so $t_{pub}$, $t_{sub}$ and $t_{db\_ack}$
+can be subtracted directly.
+\end{itemize}
+
+\textbf{Key design choices}:
 \begin{itemize}
 \item \emph{Timestamping separate from the database write.} With one synchronous write per message the bridge could
 handle only about 150 messages/s; the bursts reach about 365 messages/s. The waiting time would have been counted as
@@ -232,24 +222,25 @@ contains the same two bursts in its measured window.
 netem command.
 \end{itemize}
 
-\textbf{What our team implemented.} Mosquitto, InfluxDB, Grafana, paho-mqtt, netem and \code{tcpdump} are existing
+\textbf{What our team implemented}: Mosquitto, InfluxDB, Grafana, paho-mqtt, netem and \code{tcpdump} are existing
 tools. We wrote the publishers, the Compose generator, the bridge, the netem, TLS-certificate, capture and CPU scripts,
 the single-run and matrix runners, all analysis and plotting scripts, the Grafana dashboards and all configurations.
 
 % =============================================================================
 \section{Experimental setup and methodology}\label{sec:method}
-\textbf{Baseline.} The midterm baseline was 10 publishers, QoS~0, steady load, with the same netem profile.
+\textbf{Baseline}: The midterm baseline was 10 publishers, QoS~0, steady load, with the same netem profile.
 All runs below use the final version of the system.
 
-\textbf{Core matrix and TLS follow-up.} Table~\ref{tab:matrix} lists the experiments. The roadmap planned three
+\textbf{Core matrix and TLS follow-up}: Table~\ref{tab:matrix} lists the experiments. The roadmap planned three
 repetitions; we ran five, as the project brief requires. All 80 runs were made in one session on 2 December 2026
 (17:05--21:55) in a random order that is the same every time (order seed 909), so the computer was in the same state for
-every compared run. The 55 extension runs were made later, in one session of their own, with the same order seed; the
+every compared run. The 55 extension runs were made later, on 10 December 2026 (19:52--22:58), in one session of their own, with the
+same order seed; the
 dead-band 0~W condition is their own reference, so B is not compared with runs of another session. A first full pass, made over several sessions, was discarded: runs made later at night were slower
 in the database and CPU measurements, which would have mixed time-of-day effects into the comparison.
 
 \begin{table}[H]\centering
-\caption{Experiments. Each row is run with the seeds 101, 202, 303, 404 and 505.}\label{tab:matrix}
+\caption{Experiments: each row is run with the seeds 101, 202, 303, 404 and 505.}\label{tab:matrix}
 \begin{tabularx}{\linewidth}{@{}lXr@{}}
 \toprule
 Study & Conditions & Runs\\
@@ -264,11 +255,11 @@ Fixed in all runs & netem 20~ms delay, 5~ms jitter, 1\% random loss on the publi
 \end{tabularx}
 \end{table}
 
-\textbf{Traffic.} The nominal rate is 7, 35 and 70 messages/s for 10, 50 and 100 publishers. In bursty mode every
+\textbf{Traffic}: The nominal rate is 7, 35 and 70 messages/s for 10, 50 and 100 publishers. In bursty mode every
 device sends five times faster for 10~s of every 60~s, so the average is 11.7, 58.3 and 116.7 messages/s, and 35, 175
 and 350 messages/s during a burst. Thermostat state messages add about 4\%.
 
-\textbf{Seeds.} Publisher $i$ uses the random seed $S+i$ for its sensor values ($S$ = run seed); netem uses the same
+\textbf{Seeds}: Publisher $i$ uses the random seed $S+i$ for its sensor values ($S$ = run seed); netem uses the same
 $S+i$. Runs with the same seed therefore have the same values and the same loss pattern.
 
 \textbf{One run} (\code{scripts/run_experiment.sh}): restart broker and bridge; start the packet capture and the CPU
@@ -276,7 +267,7 @@ sampler; start the publishers and wait until all of them send; turn on netem; wa
 the required 10--20\%); measure for 120~s; stop everything and compute the results. Only messages published inside the
 120~s window are analysed.
 
-\textbf{KPIs.} Table~\ref{tab:kpi} defines the measured quantities. All latencies are per message, from the CSV log.
+\textbf{KPIs}: Table~\ref{tab:kpi} defines the measured quantities. All latencies are per message, from the CSV log.
 Grafana's refresh interval is never used as a latency.
 
 \begin{table}[H]\centering
@@ -303,7 +294,7 @@ value it received until a new one arrives) & W\\
 \end{tabularx}
 \end{table}
 
-\textbf{Logging and processing.} Each run keeps its CSV log, the publishers' sent logs, the packet capture
+\textbf{Logging and processing}: Each run keeps its CSV log, the publishers' sent logs, the packet capture
 (\code{tcpdump} on the Docker bridge, filter \code{tcp port 1883 or tcp port 8883}), the CPU samples, the netem
 evidence and a manifest (sample in Appendix~\ref{app:logs}). \code{analysis/kpi.py} computes the KPIs of one run;
 \code{analysis/summarize.py} averages the five runs of each condition, computes the confidence intervals and draws all
@@ -333,7 +324,7 @@ broker CPU (\% of one core). Samples per run in Table~\ref{tab:corelat}.}\label{
 Error bars: 95\% confidence interval over 5 runs of 120~s.}\label{fig:l1l2}
 \end{figure}
 
-\textbf{Q1 -- where the delay comes from.} $L_1$ p50 is 21.0--22.5~ms in every condition (Figure~\ref{fig:l1l2}): the
+\textbf{Q1 -- where the delay comes from}: $L_1$ p50 is 21.0--22.5~ms in every condition (Figure~\ref{fig:l1l2}): the
 20~ms netem delay plus about 1--2~ms. The broker adds less than 1~ms, so the network leg dominates. $L_1$ p95 is about
 35--38~ms. Without the thermostat state messages it would be \LOnePNinetyFiveNoState{}~ms, the delay plus the jitter.
 State messages are only \StatePercent\% of all messages, but almost all of them arrive about 20~ms later (median
@@ -351,7 +342,7 @@ takes longer; under load it stays fast. Because of $L_2$, the end-to-end latency
 26.8~ms and p95 from 46.3 to 33.0~ms (QoS~0, steady; Table~\ref{tab:corelat}). The mean is 2--4~ms above the median
 because of the late messages described next.
 
-\textbf{Q2 -- loss and QoS.} MQTT runs over TCP, which resends lost packets, so all messages arrived, for QoS~0 as well
+\textbf{Q2 -- loss and QoS}: MQTT runs over TCP, which resends lost packets, so all messages arrived, for QoS~0 as well
 as QoS~1, although netem dropped about 1\% of the packets. The loss shows up as delay instead: 1.0--1.3\% of the messages
 arrive more than 180~ms late, with a median of 247--248~ms in every condition. This is one TCP retransmission: Linux waits
 a little more than 200~ms, and netem delays the resent packet by 20~ms again. These late messages are fewer than 5\%, so
@@ -360,7 +351,7 @@ forwards the message at once and the PUBACK travels back on the unimpaired path.
 (a 4-byte PUBACK in its own TCP packet on each of the two connections, fewer at higher rates because packets are
 shared) and 37--65\% more broker CPU. There were no duplicates, because no connection broke.
 
-\textbf{Q3 -- scale and bursts.} Throughput equals the offered load in every run, up to 121.8 messages/s on average and
+\textbf{Q3 -- scale and bursts}: Throughput equals the offered load in every run, up to 121.8 messages/s on average and
 about 365 messages/s during the bursts at 100 publishers (Figure~\ref{fig:burst}). Nothing was overloaded: the busiest
 component, InfluxDB, used at most 11\% of one CPU core, the bridge 9\% and the broker 2.5\%. During bursts the bridge
 writes up to about 1.5 messages per request on average and $L_2$ p95 stays below 21~ms. Bursts barely change $L_1$; in the run of Figure~\ref{fig:steadybursty} (right), the end-to-end p95 is even lowest in
@@ -382,7 +373,7 @@ payload, because of headers, topic names and TCP acknowledgements.
 $L_1$ p95 (ms) per 5~s. Grey: bursts.}\label{fig:burst}
 \end{figure}
 
-\textbf{Q4 -- cost of TLS.} Table~\ref{tab:tls} compares TLS off and on. Comparing each TLS run with the TLS-off run of
+\textbf{Q4 -- cost of TLS}: Table~\ref{tab:tls} compares TLS off and on. Comparing each TLS run with the TLS-off run of
 the same seed: TLS adds 94~$\pm$~5 bytes per message at 50 and 92~$\pm$~1 at 100 publishers (about +12\%). We expected
 about 88 bytes: 22 bytes for each of the four encrypted records of a QoS~1 message (message and PUBACK on two
 connections). The latency does not change measurably (p50 and p95 within 0.3~ms), because encrypting a few hundred bytes
@@ -395,12 +386,18 @@ takes microseconds. The broker needs 0.48~$\pm$~0.05 percentage points of a core
 \gentable{table_tls.tex}
 \end{table}
 
-\textbf{Q5 -- adaptive reporting (extension B).} Table~\ref{tab:adaptive} and Figure~\ref{fig:adaptive} show the
+\textbf{Q5 -- adaptive reporting (extension B)}: Table~\ref{tab:adaptive} and Figure~\ref{fig:adaptive} show the
 dead-band study. A dead-band of 2, 5, 10 and 20~W saved \SavedTwo, \SavedFive, \SavedTen{} and \SavedTwenty\% of the
-power-meter messages, with a mean reconstruction error of \MaeTwo, \MaeFive, \MaeTen{} and \MaeTwenty~W (the power is
-about 420~W, so even at 20~W the error is \MaePctTwenty\%). The error of one sample can never reach the dead-band,
-because a sample that differs by the dead-band or more is always sent. Only the power meters use the dead-band and they
-send 55\% of the messages, so the total traffic falls less: by \TrafficTen\% at 10~W and \TrafficTwenty\% at 20~W.
+power-meter messages, with a mean reconstruction error of \MaeTwo, \MaeFive, \MaeTen{} and \MaeTwenty~W. The power is
+about 420~W, so even at 20~W the error is only \MaePctTwenty\% of the value. The largest error of a single sample was
+always just below the dead-band (1.99, 4.99, 9.99 and 19.99~W), as expected: a sample that differs by the dead-band or
+more is always sent. The savings grow more slowly than the dead-band, because the simulated power changes by up to about 8~W
+per second plus noise: a small dead-band already removes the samples where only the noise changed, while a large one
+must also skip real changes, so the error grows faster than the savings (Figure~\ref{fig:adaptive}, right). Only the
+power meters use the dead-band; they send 55\% of the messages but most of the bytes (250-byte payloads), so the total
+traffic fell by \TrafficTen\% at 10~W and \TrafficTwenty\% at 20~W. Latency and delivery did not change (PDR 100\%,
+$L_1$ p50 about 22~ms). A dead-band of 5--10~W is a good compromise for a dashboard: it removes half of the power
+messages for an error of a few watts.
 
 \begin{table}[H]\centering
 \caption{Adaptive reporting: 50 publishers, QoS 1, steady, 5 runs of 120~s per dead-band; offered load 36.6 msg/s with
@@ -414,17 +411,33 @@ dead-band 0. MAE in W and in \% of the mean power.}\label{tab:adaptive}
 reconstruction error (MAE, W) against the power messages saved; labels: dead-band. Error bars: 95\% CI over 5 runs.}\label{fig:adaptive}
 \end{figure}
 
-\textbf{Q6 -- impairment sweep (extension C).} Table~\ref{tab:sweep} and Figure~\ref{fig:sweep} show the sweep. Without
-loss, $L_1$ p50 was \SweepDFiveLZeroPfifty~ms with 5~ms delay and \SweepDThirtyLZeroPfifty~ms with 30~ms delay. The share
-of messages more than 180~ms late was \SweepDFiveLZeroLate, \SweepDFiveLOneLate{} and \SweepDFiveLThreeLate\% at 0, 1 and
-3\% loss with 5~ms delay, and \SweepDThirtyLZeroLate, \SweepDThirtyLOneLate{} and \SweepDThirtyLThreeLate\% with 30~ms;
-$L_1$ p95 went from \SweepDFiveLZeroPninetyfive{} to \SweepDFiveLThreePninetyfive~ms (5~ms) and from
-\SweepDThirtyLZeroPninetyfive{} to \SweepDThirtyLThreePninetyfive~ms (30~ms). The delivery ratio was \ExtPdr\% in all
-extension runs, with \ExtDuplicates{} duplicates.
+\textbf{Q6 -- impairment sweep (extension C)}: Table~\ref{tab:sweep} and Figure~\ref{fig:sweep} show the sweep.
+\begin{itemize}
+\item \emph{The median follows the delay.} $L_1$ p50 was \SweepDFiveLZeroPfifty~ms with 5~ms delay and
+\SweepDThirtyLZeroPfifty~ms with 30~ms delay, i.e. the netem delay plus about 1.5~ms, and the loss did not change it.
+\item \emph{The late messages follow the loss.} The share of messages more than 180~ms late was \SweepDFiveLZeroLate,
+\SweepDFiveLOneLate{} and \SweepDFiveLThreeLate\% at 0, 1 and 3\% loss with 5~ms delay, and \SweepDThirtyLZeroLate,
+\SweepDThirtyLOneLate{} and \SweepDThirtyLThreeLate\% with 30~ms. Without loss there are none, so every late message is
+a TCP retransmission. A retransmitted message arrives after the delay plus the retransmission timeout (median about
+212~ms with 5~ms delay and 265~ms with 30~ms delay; the timeout is at least 200~ms and grows with the round-trip time).
+The delivery ratio was \ExtPdr\% in every extension run, with \ExtDuplicates{} duplicates: even 3\% loss costs
+time, not messages.
+\item \emph{The p95 jumps at 30~ms.} $L_1$ p95 went from \SweepDThirtyLZeroPninetyfive{} to
+\SweepDThirtyLOnePninetyfive~ms when 1\% loss was added at 30~ms delay, but only from \SweepDFiveLZeroPninetyfive{} to
+\SweepDFiveLOnePninetyfive~ms at 5~ms. The reason is the thermostat state messages (Q1): they are 4.5\% of the messages
+and are held back by Nagle's algorithm for about one more round trip, so at 30~ms delay they arrive after about 60--65~ms.
+Without loss they stay just below the 5\% tail; with 1\% late messages added, more than 5\% of the messages are slow
+and the p95 lands among the state messages. At 5~ms delay the state messages arrive after only about 15--20~ms, so the
+same shift is small. The p95 therefore depends on what makes up the slowest 5\%, not only on the loss.
+\item \emph{Database side.} In two of the 30 runs (5~ms, 1\%, seeds 202 and 303) InfluxDB answered slowly for about
+10~s ($L_2$ up to 270--390~ms). This raises the E2E p95 of that condition and has nothing to do with netem, which only
+acts before the broker. E2E p95 can be lower than $L_1$ p95 because the state messages are not stored in InfluxDB.
+\end{itemize}
 
 \begin{table}[H]\centering
 \caption{Impairment sweep: 50 publishers, QoS 1, steady, offered load 36.6 msg/s, 5 runs of 120~s per condition,
-jitter 5~ms. Latency in ms; $>$180~ms = share of messages more than 180~ms late.}\label{tab:sweep}
+jitter 5~ms. Latency in ms; $>$180~ms = share of messages more than 180~ms late. The p99 at 1\% loss varies a lot between
+runs because it lies right at the edge of the 1\% late messages.}\label{tab:sweep}
 \gentable{table_sweep.tex}
 \end{table}
 
@@ -434,7 +447,6 @@ jitter 5~ms. Latency in ms; $>$180~ms = share of messages more than 180~ms late.
 loss, for 5 and 30~ms delay. Error bars: 95\% CI over 5 runs.}\label{fig:sweep}
 \end{figure}
 
-\textbf{Incomplete experiments.} None: all 80 runs of the core matrix and TLS, and all 55 extension runs, were completed.
 
 % =============================================================================
 \section{Conclusions and limitations}
@@ -447,15 +459,18 @@ the number of publishers change it by less than 2~ms.
 by about a quarter of a second.
 \item QoS~1 costs traffic and broker CPU, not latency; TLS costs about 12\% traffic and 25--30\% broker CPU, not latency.
 \item One laptop handles 100 publishers and bursts of 365 messages/s with a lot of spare capacity.
-\item A 10~W dead-band on the power meters removes \SavedTen\% of their messages for an average error of \MaeTen~W.
+\item A 10~W dead-band on the power meters removes \SavedTen\% of their messages (\TrafficTen\% of all traffic) for an
+average error of \MaeTen~W; the error of a sample always stays below the dead-band.
+\item Loss up to 3\% loses no messages over TCP: the share of late messages (about 210--270~ms) equals the loss rate,
+and the median delay equals the link delay.
 \end{itemize}
 
-\textbf{Limitations.} Everything runs on one laptop, so differences below about 1~ms are not meaningful, and the
+\textbf{Limitations}: Everything runs on one laptop, so differences below about 1~ms are not meaningful, and the
 processor's power saving influences $L_2$. netem only slows the traffic from the publishers, not the answers coming back.
 The traffic is synthetic and all thermostats follow the same curve. Duplicates could not be studied because no connection
 broke. The TLS measurement does not include connection set-up.
 
-\textbf{Improvements.} Set \code{TCP_NODELAY} in the publishers to remove the extra delay of the state messages; give each
+\textbf{Improvements}: Set \code{TCP_NODELAY} in the publishers to remove the extra delay of the state messages; give each
 thermostat its own phase; repeat the $L_2$ measurement with a fixed processor frequency to test our explanation; run the
 publishers on a second computer; and break connections on purpose to measure QoS~1 duplicates.
 
@@ -640,7 +655,7 @@ confidence intervals; colour shows the QoS and the line style the load.
 \genfigure[0.7\linewidth]{fig_core_e2e.png}
 \caption{End-to-end latency (p50 and p95, ms) by number of publishers; 5 runs of 120~s per point, 95\% confidence intervals.}\label{fig:e2e}
 \end{figure}
-\textbf{What Figure~\ref{fig:e2e} shows.} The time from the device to the confirmed database write gets shorter with more
+\textbf{What Figure~\ref{fig:e2e} shows:} The time from the device to the confirmed database write gets shorter with more
 publishers: p50 falls from 30.8 to 26.8~ms and p95 from 46.3 to 33.0~ms (QoS~0, steady). $L_1$ stays at 21--22.5~ms
 (Figure~\ref{fig:l1l2}), so the change comes from $L_2$, which is shorter when the laptop is busier
 (Section~\ref{sec:results}). For the same reason, bursty load gives a lower p50 than steady load at every scale, for
@@ -652,7 +667,7 @@ are widest with 10 publishers ($\pm$7.9~ms for QoS~0, steady): a steady run then
 \genfigure[0.95\linewidth]{fig_core_delivery.png}
 \caption{Throughput (msg/s), PDR (\%) and bytes per delivered message by number of publishers.}\label{fig:delivery}
 \end{figure}
-\textbf{What Figure~\ref{fig:delivery} shows.} \emph{Left:} the throughput equals the offered load at every point, 7.3,
+\textbf{What Figure~\ref{fig:delivery} shows:} \emph{Left:} the throughput equals the offered load at every point, 7.3,
 36.6 and 73.2 messages/s with steady load and 12.2, 60.6--60.8 and 121.5--121.9 messages/s with bursty load. It grows
 in proportion to the number of publishers, and bursty load is about 1.7 times steady load ($(10 \cdot 5 + 50)/60$).
 Nothing is lost on the way. \emph{Middle:} the PDR is 100\% at every point; the axis shows only the range from 95 to
@@ -665,7 +680,7 @@ extra cost falls with the rate, because at higher rates PUBACKs and TCP acknowle
 \genfigure[0.95\linewidth]{fig_core_cpu.png}
 \caption{CPU load of the broker, the bridge and InfluxDB (\% of one core) in the measured window.}\label{fig:cpu}
 \end{figure}
-\textbf{What Figure~\ref{fig:cpu} shows.} All three components use more CPU when there are more messages. The broker
+\textbf{What Figure~\ref{fig:cpu} shows:} All three components use more CPU when there are more messages. The broker
 goes from 0.38\% to 1.58\% of one core with QoS~0 and from 0.52\% to 2.45\% with QoS~1 (steady load); QoS~1 always
 costs more because the broker also handles the PUBACKs. The bridge goes from 2.0\% to 9.0\% and InfluxDB from 2.5\% to
 11.2\% (QoS~0, steady). Even the busiest component uses only about a tenth of one core, so the system is far from its
@@ -678,7 +693,7 @@ as for $L_2$ (Section~\ref{sec:results}).
 \genfigure[0.95\linewidth]{fig_tls.png}
 \caption{TLS off and on: end-to-end latency (ms), wire bytes per delivered message and broker CPU (\% of one core).}\label{fig:tlsfig}
 \end{figure}
-\textbf{What Figure~\ref{fig:tlsfig} shows.} Each pair of bars compares TLS off and TLS on for 50 and 100 publishers
+\textbf{What Figure~\ref{fig:tlsfig} shows:} Each pair of bars compares TLS off and TLS on for 50 and 100 publishers
 (QoS~1, steady). The latency bars are practically equal: p50 28.0 and 28.1~ms with 50 publishers, 27.4 and 27.3~ms with
 100; p95 34.6 and 34.9~ms, 34.1 and 34.0~ms. The differences lie inside the confidence intervals. The cost of TLS shows
 only in the other two panels: the bytes per message rise from 812 to 906 and from 790 to 882 (about +12\%), and the
