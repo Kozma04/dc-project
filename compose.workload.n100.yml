@@ -1,0 +1,2801 @@
+services:
+  workload_power_meter_01:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_01
+      DEVICE_INDEX: "1"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_02:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_02
+      DEVICE_INDEX: "2"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_03:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_03
+      DEVICE_INDEX: "3"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_04:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_04
+      DEVICE_INDEX: "4"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_05:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_05
+      DEVICE_INDEX: "5"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_06:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_06
+      DEVICE_INDEX: "6"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_07:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_07
+      DEVICE_INDEX: "7"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_08:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_08
+      DEVICE_INDEX: "8"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_09:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_09
+      DEVICE_INDEX: "9"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_10:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_10
+      DEVICE_INDEX: "10"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_11:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_11
+      DEVICE_INDEX: "11"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_12:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_12
+      DEVICE_INDEX: "12"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_13:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_13
+      DEVICE_INDEX: "13"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_14:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_14
+      DEVICE_INDEX: "14"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_15:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_15
+      DEVICE_INDEX: "15"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_16:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_16
+      DEVICE_INDEX: "16"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_17:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_17
+      DEVICE_INDEX: "17"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_18:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_18
+      DEVICE_INDEX: "18"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_19:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_19
+      DEVICE_INDEX: "19"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_20:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_20
+      DEVICE_INDEX: "20"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_21:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_21
+      DEVICE_INDEX: "21"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_22:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_22
+      DEVICE_INDEX: "22"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_23:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_23
+      DEVICE_INDEX: "23"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_24:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_24
+      DEVICE_INDEX: "24"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_25:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_25
+      DEVICE_INDEX: "25"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_26:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_26
+      DEVICE_INDEX: "26"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_27:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_27
+      DEVICE_INDEX: "27"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_28:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_28
+      DEVICE_INDEX: "28"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_29:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_29
+      DEVICE_INDEX: "29"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_30:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_30
+      DEVICE_INDEX: "30"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_31:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_31
+      DEVICE_INDEX: "31"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_32:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_32
+      DEVICE_INDEX: "32"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_33:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_33
+      DEVICE_INDEX: "33"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_34:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_34
+      DEVICE_INDEX: "34"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_35:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_35
+      DEVICE_INDEX: "35"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_36:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_36
+      DEVICE_INDEX: "36"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_37:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_37
+      DEVICE_INDEX: "37"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_38:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_38
+      DEVICE_INDEX: "38"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_39:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_39
+      DEVICE_INDEX: "39"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_power_meter_40:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: power_meter_40
+      DEVICE_INDEX: "40"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: power
+      PUBLISH_INTERVAL: "1.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_01:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_01
+      DEVICE_INDEX: "41"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_02:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_02
+      DEVICE_INDEX: "42"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_03:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_03
+      DEVICE_INDEX: "43"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_04:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_04
+      DEVICE_INDEX: "44"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_05:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_05
+      DEVICE_INDEX: "45"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_06:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_06
+      DEVICE_INDEX: "46"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_07:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_07
+      DEVICE_INDEX: "47"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_08:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_08
+      DEVICE_INDEX: "48"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_09:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_09
+      DEVICE_INDEX: "49"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_10:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_10
+      DEVICE_INDEX: "50"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_11:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_11
+      DEVICE_INDEX: "51"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_12:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_12
+      DEVICE_INDEX: "52"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_13:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_13
+      DEVICE_INDEX: "53"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_14:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_14
+      DEVICE_INDEX: "54"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_15:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_15
+      DEVICE_INDEX: "55"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_16:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_16
+      DEVICE_INDEX: "56"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_17:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_17
+      DEVICE_INDEX: "57"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_18:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_18
+      DEVICE_INDEX: "58"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_19:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_19
+      DEVICE_INDEX: "59"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_20:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_20
+      DEVICE_INDEX: "60"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_21:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_21
+      DEVICE_INDEX: "61"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_22:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_22
+      DEVICE_INDEX: "62"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_23:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_23
+      DEVICE_INDEX: "63"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_24:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_24
+      DEVICE_INDEX: "64"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_25:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_25
+      DEVICE_INDEX: "65"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_26:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_26
+      DEVICE_INDEX: "66"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_27:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_27
+      DEVICE_INDEX: "67"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_28:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_28
+      DEVICE_INDEX: "68"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_29:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_29
+      DEVICE_INDEX: "69"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_thermostat_30:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: thermostat_30
+      DEVICE_INDEX: "70"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: thermostat
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_01:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_01
+      DEVICE_INDEX: "71"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_02:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_02
+      DEVICE_INDEX: "72"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_03:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_03
+      DEVICE_INDEX: "73"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_04:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_04
+      DEVICE_INDEX: "74"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_05:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_05
+      DEVICE_INDEX: "75"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_06:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_06
+      DEVICE_INDEX: "76"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_07:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_07
+      DEVICE_INDEX: "77"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_08:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_08
+      DEVICE_INDEX: "78"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_09:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_09
+      DEVICE_INDEX: "79"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_10:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_10
+      DEVICE_INDEX: "80"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_11:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_11
+      DEVICE_INDEX: "81"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_12:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_12
+      DEVICE_INDEX: "82"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_13:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_13
+      DEVICE_INDEX: "83"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_14:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_14
+      DEVICE_INDEX: "84"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_15:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_15
+      DEVICE_INDEX: "85"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_16:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_16
+      DEVICE_INDEX: "86"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_17:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_17
+      DEVICE_INDEX: "87"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_18:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_18
+      DEVICE_INDEX: "88"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_19:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_19
+      DEVICE_INDEX: "89"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_20:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_20
+      DEVICE_INDEX: "90"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_21:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_21
+      DEVICE_INDEX: "91"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_22:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_22
+      DEVICE_INDEX: "92"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_23:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_23
+      DEVICE_INDEX: "93"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_24:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_24
+      DEVICE_INDEX: "94"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_25:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_25
+      DEVICE_INDEX: "95"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_26:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_26
+      DEVICE_INDEX: "96"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_27:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_27
+      DEVICE_INDEX: "97"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_28:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_28
+      DEVICE_INDEX: "98"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: livingroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_29:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_29
+      DEVICE_INDEX: "99"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: bedroom
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+
+  workload_ambient_30:
+    build: ./publishers
+    image: dc-project-publisher:local
+    restart: "no"
+    depends_on:
+      - mosquitto
+    cap_add:
+      - NET_ADMIN
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+      DEVICE_ID: ambient_30
+      DEVICE_INDEX: "100"
+      RUN_SEED: "${RUN_SEED:-101}"
+      ROOM: kitchen
+      SENSOR_TYPE: ambient
+      PUBLISH_INTERVAL: "2.0"
+      PUBLISH_QOS: "${PUBLISH_QOS:-0}"
+      LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
+      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
+

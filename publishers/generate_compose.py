@@ -1,3 +1,15 @@
+"""
+Generate the Compose file with the workload publishers.
+
+Usage (from the repository root):
+    python publishers/generate_compose.py --devices 50 > compose.workload.n50.yml
+    python publishers/generate_compose.py --devices 50 --output compose.workload.n50.yml
+
+Device mix: 40 % power / 30 % thermostat / 30 % ambient.
+Every service reads the run settings from the environment of the shell that
+calls "docker compose" (RUN_SEED, PUBLISH_QOS, LOAD_MODE, MQTT_TLS, MQTT_PORT,
+RUN_ID), so one file per scale is enough for all runs.
+"""
 import argparse
 
 parser = argparse.ArgumentParser()
@@ -6,6 +18,11 @@ parser.add_argument(
     type=int,
     choices=[10, 50, 100],
     required=True
+)
+parser.add_argument(
+    "--output",
+    default=None,
+    help="write to this file instead of stdout"
 )
 
 args = parser.parse_args()
@@ -54,7 +71,9 @@ for sensor_type, prefix, count, interval in device_groups:
             "      - NET_ADMIN",
             "    environment:",
             "      MQTT_HOST: mosquitto",
-            '      MQTT_PORT: "1883"',
+            '      MQTT_PORT: "${MQTT_PORT:-1883}"',
+            '      MQTT_TLS: "${MQTT_TLS:-0}"',
+            '      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"',
             f"      DEVICE_ID: {device_id}",
             f'      DEVICE_INDEX: "{device_index}"',
             '      RUN_SEED: "${RUN_SEED:-101}"',
@@ -63,8 +82,19 @@ for sensor_type, prefix, count, interval in device_groups:
             f'      PUBLISH_INTERVAL: "{interval}"',
             '      PUBLISH_QOS: "${PUBLISH_QOS:-0}"',
             '      LOAD_MODE: "${LOAD_MODE:-steady}"',
+            '      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"',
             '      LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"',
+            "      SENT_LOG_DIR: /app/sent",
+            "    volumes:",
+            "      - ./logs/${RUN_ID:-manual}/sent:/app/sent",
+            "      - ./mosquitto/certs:/certs:ro",
             "",
         ])
 
-print("\n".join(lines))
+text = "\n".join(lines) + "\n"
+
+if args.output:
+    with open(args.output, "w") as handle:
+        handle.write(text)
+else:
+    print(text, end="")

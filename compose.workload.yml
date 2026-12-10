@@ -9,7 +9,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: power_meter_01
       DEVICE_INDEX: "1"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -18,7 +20,12 @@ services:
       PUBLISH_INTERVAL: "1.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_power_meter_02:
     build: ./publishers
@@ -30,7 +37,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: power_meter_02
       DEVICE_INDEX: "2"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -39,7 +48,12 @@ services:
       PUBLISH_INTERVAL: "1.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_power_meter_03:
     build: ./publishers
@@ -51,7 +65,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: power_meter_03
       DEVICE_INDEX: "3"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -60,7 +76,12 @@ services:
       PUBLISH_INTERVAL: "1.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_power_meter_04:
     build: ./publishers
@@ -72,7 +93,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: power_meter_04
       DEVICE_INDEX: "4"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -81,7 +104,12 @@ services:
       PUBLISH_INTERVAL: "1.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_thermostat_01:
     build: ./publishers
@@ -93,7 +121,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: thermostat_01
       DEVICE_INDEX: "5"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -102,7 +132,12 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_thermostat_02:
     build: ./publishers
@@ -114,7 +149,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: thermostat_02
       DEVICE_INDEX: "6"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -123,7 +160,12 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_thermostat_03:
     build: ./publishers
@@ -135,7 +177,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: thermostat_03
       DEVICE_INDEX: "7"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -144,7 +188,12 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_ambient_01:
     build: ./publishers
@@ -156,7 +205,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: ambient_01
       DEVICE_INDEX: "8"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -165,7 +216,12 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_ambient_02:
     build: ./publishers
@@ -177,7 +233,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: ambient_02
       DEVICE_INDEX: "9"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -186,7 +244,12 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 
   workload_ambient_03:
     build: ./publishers
@@ -198,7 +261,9 @@ services:
       - NET_ADMIN
     environment:
       MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_TLS: "${MQTT_TLS:-0}"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
       DEVICE_ID: ambient_03
       DEVICE_INDEX: "10"
       RUN_SEED: "${RUN_SEED:-101}"
@@ -207,5 +272,10 @@ services:
       PUBLISH_INTERVAL: "2.0"
       PUBLISH_QOS: "${PUBLISH_QOS:-0}"
       LOAD_MODE: "${LOAD_MODE:-steady}"
+      BURST_ALIGN: "${BURST_ALIGN:-wallclock}"
       LOG_EACH_PUBLISH: "${LOG_EACH_PUBLISH:-false}"
+      SENT_LOG_DIR: /app/sent
+    volumes:
+      - ./logs/${RUN_ID:-manual}/sent:/app/sent
+      - ./mosquitto/certs:/certs:ro
 

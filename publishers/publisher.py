@@ -2,6 +2,9 @@ import json
 import math
 import os
 import random
+import signal
+import ssl
+import sys
 import threading
 import time
 
@@ -15,6 +18,18 @@ LOG_EACH_PUBLISH = (
 # Configuration supplied by Docker Compose
 MQTT_HOST = os.getenv("MQTT_HOST", "mosquitto")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+
+# TLS (optional comparison): MQTT_TLS=1 connects with TLS to MQTT_PORT (8883)
+# and verifies the broker certificate against the local CA.
+MQTT_TLS = os.getenv("MQTT_TLS", "0").lower() in ("1", "true")
+MQTT_CA_FILE = os.getenv("MQTT_CA_FILE", "/certs/ca.crt")
+MQTT_TLS_VERSION = os.getenv("MQTT_TLS_VERSION", "1.3")
+
+if MQTT_TLS_VERSION not in ("1.2", "1.3"):
+    raise ValueError("MQTT_TLS_VERSION must be 1.2 or 1.3")
+
+# Sender-side log (one row per publish call) used for the sender-confirmed PDR.
+SENT_LOG_DIR = os.getenv("SENT_LOG_DIR", "")
 
 DEVICE_ID = os.environ["DEVICE_ID"]
 ROOM = os.environ["ROOM"]
@@ -43,7 +58,24 @@ SEED = int(
 
 rng = random.Random(SEED)
 
-def wait_for_next_publish(run_start, next_deadline, delay):
+# Burst phase reference:
+#   wallclock (default): bursts start at every full wall-clock minute, so all
+#                        devices burst together and the runner can place the
+#                        measured window at a fixed burst phase.
+#   start:               bursts are counted from each publisher's own start.
+BURST_ALIGN = os.getenv("BURST_ALIGN", "wallclock").lower()
+
+if BURST_ALIGN not in ("wallclock", "start"):
+    raise ValueError("BURST_ALIGN must be wallclock or start")
+
+stop_requested = threading.Event()
+
+
+def request_stop(signum, frame):
+    stop_requested.set()
+
+
+def wait_for_next_publish(run_start, next_deadline):
     """
     Maintain a publishing interval based on the current load mode. In bursty
     mode, publish at BURST_MULTIPLIER times the base rate for BURST_DURATION
@@ -52,17 +84,22 @@ def wait_for_next_publish(run_start, next_deadline, delay):
     now = time.monotonic()
 
     if LOAD_MODE == "bursty":
-        phase = (now - run_start) % BURST_PERIOD
+        if BURST_ALIGN == "wallclock":
+            phase = time.time() % BURST_PERIOD
+        else:
+            phase = (now - run_start) % BURST_PERIOD
 
         if phase < BURST_DURATION:
-            interval = 1.0 / BURST_MULTIPLIER
+            interval = INTERVAL / BURST_MULTIPLIER
         else:
-            interval = 1.0
+            interval = INTERVAL
     else:
-        interval = 1.0
+        interval = INTERVAL
 
-    next_deadline += interval * delay
-    time.sleep(max(0.0, next_deadline - time.monotonic()))
+    next_deadline += interval
+    # Interruptible sleep: SIGTERM (docker stop) ends the publisher at once.
+    if stop_requested.wait(max(0.0, next_deadline - time.monotonic())):
+        raise SystemExit(0)
     return next_deadline
 
 def connect_mqtt():
@@ -83,10 +120,32 @@ def connect_mqtt():
                     flush=True,
                 )
             else:
-                print(f"[{DEVICE_ID}] Connected to MQTT broker", flush=True)
+                tls_info = ""
+                if MQTT_TLS:
+                    try:
+                        sock = client.socket()
+                        tls_info = f" ({sock.version()}, {sock.cipher()[0]})"
+                    except Exception:
+                        tls_info = " (TLS)"
+                print(
+                    f"[{DEVICE_ID}] Connected to MQTT broker "
+                    f"{MQTT_HOST}:{MQTT_PORT}{tls_info}",
+                    flush=True,
+                )
                 connected.set()
 
         client.on_connect = on_connect
+
+        if MQTT_TLS:
+            context = ssl.create_default_context(cafile=MQTT_CA_FILE)
+            version = (
+                ssl.TLSVersion.TLSv1_2
+                if MQTT_TLS_VERSION == "1.2"
+                else ssl.TLSVersion.TLSv1_3
+            )
+            context.minimum_version = version
+            context.maximum_version = version
+            client.tls_set_context(context)
 
         try:
             client.connect(MQTT_HOST, MQTT_PORT, keepalive=30)
@@ -102,24 +161,35 @@ def connect_mqtt():
         except Exception as exc:
             print(f"[{DEVICE_ID}] MQTT error: {exc}", flush=True)
 
-        time.sleep(2)
+        if stop_requested.wait(2):
+            raise SystemExit(0)
 
 
 class DevicePublisher:
     def __init__(self, client):
         self.client = client
         self.seq = 0
+        self.sent_log = None
+
+        if SENT_LOG_DIR:
+            os.makedirs(SENT_LOG_DIR, exist_ok=True)
+            path = os.path.join(SENT_LOG_DIR, f"{DEVICE_ID}.csv")
+            # Line buffered: every row is on disk even if the container is killed.
+            self.sent_log = open(path, "a", buffering=1)
+            if self.sent_log.tell() == 0:
+                self.sent_log.write("device_id,seq,t_pub,metric,qos,rc\n")
 
     def publish(self, metric, value, unit=None, target_bytes=None):
         # One monotonically increasing sequence per device,
         # including thermostat state-change messages.
         seq = self.seq
         self.seq += 1
+        t_pub = time.time_ns()
 
         payload = {
             "device_id": DEVICE_ID,
             "seq": seq,
-            "t_pub": time.time_ns(),
+            "t_pub": t_pub,
             "value": value,
         }
 
@@ -164,6 +234,14 @@ class DevicePublisher:
             retain=False,
         )
 
+        # Every generated sequence number is logged, also when the client
+        # refused it (rc != 0), so the PDR denominator is what the device
+        # tried to send.
+        if self.sent_log is not None:
+            self.sent_log.write(
+                f"{DEVICE_ID},{seq},{t_pub},{metric},{QOS},{result.rc}\n"
+            )
+
         if result.rc != mqtt.MQTT_ERR_SUCCESS:
             print(f"[{DEVICE_ID}] Publish failed: {result.rc}", flush=True)
             return
@@ -201,8 +279,7 @@ def run_power_meter(publisher):
 
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline,
-            1.0
+            next_deadline
         )
 
 def get_thermostat_state(temperature):
@@ -244,8 +321,7 @@ def run_thermostat(publisher):
         sample += 1
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline,
-            2.0
+            next_deadline
         )
 
 
@@ -264,29 +340,45 @@ def run_ambient_sensor(publisher):
 
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline,
-            2.0
+            next_deadline
         )
 
 
 def main():
+    # Python running as PID 1 in a container ignores SIGTERM unless a handler
+    # is installed; without this "docker stop" waits 10 s and then kills.
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
+
     client = connect_mqtt()
     publisher = DevicePublisher(client)
 
     print(
         f"[{DEVICE_ID}] type={SENSOR_TYPE}, "
-        f"room={ROOM}, interval={INTERVAL}s, QoS={QOS}, seed={SEED}",
+        f"room={ROOM}, interval={INTERVAL}s, QoS={QOS}, seed={SEED}, "
+        f"load={LOAD_MODE}, tls={int(MQTT_TLS)}",
         flush=True,
     )
 
-    if SENSOR_TYPE == "power":
-        run_power_meter(publisher)
-    elif SENSOR_TYPE == "thermostat":
-        run_thermostat(publisher)
-    elif SENSOR_TYPE == "ambient":
-        run_ambient_sensor(publisher)
-    else:
-        raise ValueError(f"Unsupported SENSOR_TYPE: {SENSOR_TYPE}")
+    try:
+        if SENSOR_TYPE == "power":
+            run_power_meter(publisher)
+        elif SENSOR_TYPE == "thermostat":
+            run_thermostat(publisher)
+        elif SENSOR_TYPE == "ambient":
+            run_ambient_sensor(publisher)
+        else:
+            raise ValueError(f"Unsupported SENSOR_TYPE: {SENSOR_TYPE}")
+    finally:
+        client.loop_stop()
+        client.disconnect()
+        if publisher.sent_log is not None:
+            publisher.sent_log.close()
+        print(
+            f"[{DEVICE_ID}] stopped after {publisher.seq} messages",
+            flush=True,
+        )
+        sys.stdout.flush()
 
 
 if __name__ == "__main__":
