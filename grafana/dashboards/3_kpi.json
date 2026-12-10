@@ -1,0 +1,317 @@
+{
+ "uid": "dc-kpi",
+ "title": "DC 3 - Pipeline KPIs",
+ "description": "Live pipeline health: latency, throughput and the bridge write path.",
+ "tags": [
+  "dc-project"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "5s",
+ "time": {
+  "from": "now-5m",
+  "to": "now"
+ },
+ "editable": true,
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "timeseries",
+   "title": "L1 latency p50 / p95 (publisher to bridge), 10 s windows",
+   "description": "From the l1_ms field the bridge stores with every point. Live view only: the reported KPIs are computed from the per-message CSV log. Grafana refresh time is not a latency metric.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"l1_ms\")\n  |> group()\n  |> aggregateWindow(every: 10s, fn: (column, tables=<-) => tables |> quantile(q: 0.5, column: column), createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"L1 p50\"}))\n  |> group(columns: [\"_field\"])\n"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"l1_ms\")\n  |> group()\n  |> aggregateWindow(every: 10s, fn: (column, tables=<-) => tables |> quantile(q: 0.95, column: column), createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: r._value, _field: \"L1 p95\"}))\n  |> group(columns: [\"_field\"])\n"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "timeseries",
+   "title": "Throughput: stored messages per second",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"seq\")\n  |> group()\n  |> aggregateWindow(every: 10s, fn: count, createEmpty: false)\n  |> map(fn: (r) => ({_time: r._time, _value: float(v: r._value) / 10.0, _field: \"messages/s\"}))\n  |> group(columns: [\"_field\"])\n"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "L2: worst bridge-to-database-acknowledgement time per batch",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"bridge_stats\" and r._field == \"l2_ms\")\n  |> aggregateWindow(every: 10s, fn: max, createEmpty: false)\n  |> set(key: \"_field\", value: \"L2 max\")\n"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Bridge write batch size and backlog",
+   "description": "A growing queue depth means the bridge or InfluxDB cannot follow the offered load.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"bridge_stats\" and r._field == \"batch_size\")\n  |> aggregateWindow(every: 10s, fn: mean, createEmpty: false)\n  |> set(key: \"_field\", value: \"mean batch size\")\n"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"bridge_stats\" and r._field == \"queue_depth\")\n  |> aggregateWindow(every: 10s, fn: max, createEmpty: false)\n  |> set(key: \"_field\", value: \"max queue depth\")\n"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Throughput per sensor type",
+   "description": "",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 7
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._field == \"seq\")\n  |> group(columns: [\"_measurement\"])\n  |> aggregateWindow(every: 10s, fn: count, createEmpty: false)\n  |> map(fn: (r) => ({r with _value: float(v: r._value) / 10.0}))\n"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "PDR: delivered / sent (from sequence numbers)",
+   "description": "Packet delivery ratio of power meters and ambient sensors, from the sequence numbers in InfluxDB: received / (received + missing). Works for any time range. Live view only; the report uses the CSV logs and the publishers' sent logs.",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "dc-influx-flux"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 23,
+    "w": 8,
+    "h": 5
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "dc-influx-flux"
+     },
+     "query": "// PDR = received / (received + missing), from the sequence numbers stored in InfluxDB.\n// A message is missing when the next stored sequence number of the same device jumps by more than 1.\n// When a new run starts, the counter drops back to 0; that is not counted as missing,\n// so the panel works for any time range, also over many runs.\n// Only power meters and ambient sensors: thermostat state messages use sequence numbers\n// but are not stored in InfluxDB, so thermostats would look like they lost messages.\ndata = from(bucket: \"energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => (r._measurement == \"power\" or r._measurement == \"humidity\") and r._field == \"seq\")\n  |> group(columns: [\"device_id\"])\n\nreceived = data\n  |> count()\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({k: 1, kind: \"received\", _value: float(v: r._value)}))\n\nmissing = data\n  |> sort(columns: [\"_time\"])\n  |> difference()\n  |> map(fn: (r) => ({_value: if exists r._value and r._value > 1 then float(v: r._value - 1) else 0.0}))\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({k: 1, kind: \"missing\", _value: r._value}))\n\nunion(tables: [received, missing])\n  |> pivot(rowKey: [\"k\"], columnKey: [\"kind\"], valueColumn: \"_value\")\n  |> map(fn: (r) => ({_value: 100.0 * r.received / (r.received + (if exists r.missing then r.missing else 0.0))}))\n"
+    }
+   ]
+  }
+ ]
+}

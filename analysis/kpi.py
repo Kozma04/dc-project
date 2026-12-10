@@ -17,7 +17,7 @@ from common import loadRuns, window
 parser = argparse.ArgumentParser()
 parser.add_argument("files", nargs="+")
 parser.add_argument("--settle", type=float, default=0.0)
-parser.add_argument("--duration", type=float, default=120.0)
+parser.add_argument("--duration", type=float, default=180.0)
 parser.add_argument("--split-gap", type=float, default=20.0)
 parser.add_argument("--last", action="store_true")
 parser.add_argument("--sent", default=None)

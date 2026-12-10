@@ -1,0 +1,42 @@
+---- workload_power_meter_03 ----
+qdisc netem 8066: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 3287857410554922722
+ Sent 48806 bytes 147 pkt (dropped 1, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_01 ----
+qdisc netem 806a: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 9097308337509922077
+ Sent 16929 bytes 90 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_03 ----
+qdisc netem 806e: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 3310020542441337367
+ Sent 16527 bytes 90 pkt (dropped 1, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_01 ----
+qdisc netem 806b: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 9572682979383433101
+ Sent 14586 bytes 77 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_03 ----
+qdisc netem 8068: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 16384409569849037874
+ Sent 14436 bytes 78 pkt (dropped 1, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_04 ----
+qdisc netem 8065: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 12891848506996543881
+ Sent 50201 bytes 148 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_ambient_02 ----
+qdisc netem 806c: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 16050347426141589452
+ Sent 14382 bytes 77 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_01 ----
+qdisc netem 806d: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 9739785439767450835
+ Sent 49445 bytes 145 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_thermostat_02 ----
+qdisc netem 8067: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 18214488723084696716
+ Sent 16882 bytes 91 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+---- workload_power_meter_02 ----
+qdisc netem 8069: root refcnt 17 limit 1000 delay 20ms  5ms loss 1% seed 1967867572916776827
+ Sent 49742 bytes 147 pkt (dropped 2, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+
+Summary: processed=10 skipped_not_running=0 failed=0

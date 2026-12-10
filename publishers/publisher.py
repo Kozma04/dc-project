@@ -43,7 +43,7 @@ SEED = int(
 
 rng = random.Random(SEED)
 
-def wait_for_next_publish(run_start, next_deadline):
+def wait_for_next_publish(run_start, next_deadline, delay):
     """
     Maintain a publishing interval based on the current load mode. In bursty
     mode, publish at BURST_MULTIPLIER times the base rate for BURST_DURATION
@@ -55,13 +55,13 @@ def wait_for_next_publish(run_start, next_deadline):
         phase = (now - run_start) % BURST_PERIOD
 
         if phase < BURST_DURATION:
-            interval = INTERVAL / BURST_MULTIPLIER
+            interval = 1.0 / BURST_MULTIPLIER
         else:
-            interval = INTERVAL
+            interval = 1.0
     else:
-        interval = INTERVAL
+        interval = 1.0
 
-    next_deadline += interval
+    next_deadline += interval * delay
     time.sleep(max(0.0, next_deadline - time.monotonic()))
     return next_deadline
 
@@ -201,7 +201,8 @@ def run_power_meter(publisher):
 
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline
+            next_deadline,
+            1.0
         )
 
 def get_thermostat_state(temperature):
@@ -243,7 +244,8 @@ def run_thermostat(publisher):
         sample += 1
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline
+            next_deadline,
+            2.0
         )
 
 
@@ -262,7 +264,8 @@ def run_ambient_sensor(publisher):
 
         next_deadline = wait_for_next_publish(
             run_start,
-            next_deadline
+            next_deadline,
+            2.0
         )
 
 

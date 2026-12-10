@@ -38,7 +38,7 @@ def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code.is_failure:
         print(f"MQTT connection failed: {reason_code}", flush=True)
         return
-    client.subscribe("home/#", qos=1)
+    client.subscribe("home/#", qos=0)
     print(f"Bridge subscribed to home/# (run {RUN_ID})", flush=True)
 
 

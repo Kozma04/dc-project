@@ -1,2 +1,0 @@
-run_id,devices,qos_seen,n_received,n_unique,n_duplicates,n_sent,sent_source,pdr_percent,throughput_msg_s,L1_p50_ms,L1_p95_ms,L2_p50_ms,L2_p95_ms,E2E_p50_ms,E2E_p95_ms
-n10_q0_steady_s101_162443,10,0,876,876,0,876,estimated from seq range,100.0,7.3,21.91,34.22,4.85,9.96,27.96,34.9

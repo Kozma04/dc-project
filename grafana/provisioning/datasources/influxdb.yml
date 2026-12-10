@@ -1,0 +1,16 @@
+# Provisioned automatically when Grafana starts (docker-compose.yml mounts this folder).
+# The token comes from the same .env file the bridge uses.
+apiVersion: 1
+datasources:
+  - name: InfluxDB-Flux
+    uid: dc-influx-flux
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: false
+    jsonData:
+      version: Flux
+      organization: dc_project
+      defaultBucket: energy
+    secureJsonData:
+      token: $INFLUXDB_TOKEN

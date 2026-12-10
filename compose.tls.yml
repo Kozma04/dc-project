@@ -1,0 +1,17 @@
+# Extra compose file for TLS runs: the broker also listens on 8883 with the
+# local certificates, and the bridge connects there with TLS.
+# The publishers get MQTT_TLS / MQTT_PORT from the shell (see scripts/run_experiment.sh).
+services:
+  mosquitto:
+    ports:
+      - "127.0.0.1:8883:8883"
+    volumes:
+      - ./mosquitto/mosquitto.tls.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
+  bridge:
+    environment:
+      MQTT_TLS: "1"
+      MQTT_PORT: "8883"
+      MQTT_TLS_VERSION: "${MQTT_TLS_VERSION:-1.3}"
+    volumes:
+      - ./mosquitto/certs:/certs:ro
